@@ -1,10 +1,9 @@
 <template>
-  <div class="fixed bottom-0 left-0 w-full z-[2000] pointer-events-none">
+  <div class="fixed bottom-[60px] md:bottom-0 left-0 w-full z-[1018] pointer-events-none">
     
     <!-- Contenedor Principal (Panel Inferior Estilo AllTrails) -->
     <div 
-      style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0.75rem));"
-      class="relative w-full bg-stone-50/95 backdrop-blur-xl shadow-[0_-12px_40px_rgba(5,46,22,0.18)] flex flex-col pointer-events-auto border-t border-emerald-950/10 rounded-t-3xl transition-transform pb-3 md:pb-5"
+      class="relative w-full bg-stone-50/96 backdrop-blur-xl shadow-[0_-12px_40px_rgba(5,46,22,0.18)] flex flex-col pointer-events-auto border-t border-emerald-950/10 rounded-t-3xl transition-transform pb-3 md:pb-5"
     >
       <!-- Indicador visual de arrastre / minimizar -->
       <div class="w-full flex justify-center pt-2 pb-0.5" @click="minimizeToMap">

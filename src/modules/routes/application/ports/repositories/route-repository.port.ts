@@ -1,5 +1,7 @@
 import { RouteEntity } from '../../../domain/entities/route.entity';
 
+export type RouteMetricType = 'view' | 'start';
+
 export interface RouteDto {
   name: string;
   description?: string | null;
@@ -24,5 +26,6 @@ export interface RouteRepositoryPort {
   create(data: SaveRouteData): Promise<RouteEntity>;
   update(id: number, data: SaveRouteData): Promise<RouteEntity | null>;
   delete(id: number): Promise<RouteEntity | null>;
+  trackMetric?(id: number, metric: RouteMetricType): Promise<RouteEntity | null>;
 }
 

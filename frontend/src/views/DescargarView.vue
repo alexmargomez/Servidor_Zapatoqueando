@@ -1,19 +1,18 @@
 <template>
   <div class="fixed inset-0 z-[2000] flex justify-end md:items-center md:justify-center pointer-events-none">
-    
     <!-- Backdrop oscuro -->
-    <div 
-      class="absolute inset-0 bg-emerald-950/55 backdrop-blur-sm pointer-events-auto transition-opacity"
+    <div
+      class="absolute inset-0 bg-emerald-950/60 backdrop-blur-sm pointer-events-auto transition-opacity"
       @click="close"
     ></div>
 
     <!-- Contenedor Principal -->
-    <div 
-      class="relative w-full h-full md:w-[86vw] md:max-w-4xl md:h-auto md:max-h-[90vh] bg-white md:rounded-3xl shadow-2xl flex flex-col pointer-events-auto transition-transform overflow-hidden border border-white/50"
+    <div
+      class="relative w-full h-full md:w-[88vw] md:max-w-4xl md:h-auto md:max-h-[90vh] bg-white md:rounded-3xl shadow-2xl flex flex-col pointer-events-auto transition-transform overflow-hidden border border-white/50"
     >
       <!-- Botón Cerrar Flotante -->
-      <button 
-        @click="close" 
+      <button
+        @click="close"
         type="button"
         class="absolute top-4 right-4 z-30 bg-white/90 hover:bg-rose-50 hover:text-rose-600 text-slate-700 backdrop-blur-md p-2.5 rounded-full shadow-md transition-colors focus:outline-none cursor-pointer"
         title="Cerrar"
@@ -21,72 +20,91 @@
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
       </button>
 
-      <!-- Contenido de Descarga -->
-      <div class="flex-1 overflow-y-auto flex flex-col md:flex-row bg-stone-50">
-        <!-- Izquierda: Info y Beneficios -->
-        <div class="flex-1 p-7 sm:p-10 md:p-12 flex flex-col justify-center items-center md:items-start text-center md:text-left">
+      <!-- Contenido de Instalación PWA -->
+      <div class="flex-1 overflow-y-auto flex flex-col md:flex-row bg-stone-50 pb-20 md:pb-0">
+        <div class="flex-1 p-6 sm:p-10 md:p-12 flex flex-col justify-center items-center md:items-start text-center md:text-left">
           <div class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-900 text-xs font-extrabold px-3 py-1 rounded-full mb-4">
-            <span>🌿</span>
-            <span>Zapatoca · La Ciudad del Clima de Seda</span>
+            <span>📲</span>
+            <span>Web-App Oficial a Pantalla Completa</span>
           </div>
-          <h2 class="text-3xl md:text-4xl font-extrabold text-emerald-950 tracking-tight mb-3 leading-tight">
-            Lleva a Zapatoca en tu bolsillo
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-emerald-950 tracking-tight mb-3 leading-tight">
+            Instala la App de Zapatoqueando en 1 toque
           </h2>
           <p class="text-slate-600 text-sm md:text-base mb-6 max-w-md leading-relaxed">
-            Recorre los senderos de Lengerke, ubica miradores, cafés y hoteles con nuestro motor cartográfico de respuesta instantánea.
+            Ábrela desde el ícono de tu celular a <strong>pantalla completa sin barras del navegador</strong>, con GPS en tiempo real, Pasaporte Turístico y mapa de carga instantánea.
           </p>
 
           <!-- Píldoras de Valor Real -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full mb-7 text-left">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full mb-6 text-left">
             <div class="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-2xs">
-              <div class="text-base mb-1">🗺️</div>
-              <div class="text-xs font-extrabold text-emerald-950">Mapa en Caché</div>
-              <div class="text-[11px] text-slate-500">Carga ultrarrápida de calles</div>
+              <div class="text-base mb-1">📱</div>
+              <div class="text-xs font-extrabold text-emerald-950">Sin Barras Web</div>
+              <div class="text-[11px] text-slate-500">100% pantalla nativa</div>
             </div>
             <div class="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-2xs">
               <div class="text-base mb-1">🛰️</div>
-              <div class="text-xs font-extrabold text-emerald-950">Senderos GPS</div>
-              <div class="text-[11px] text-slate-500">Distancias y tiempos reales</div>
+              <div class="text-xs font-extrabold text-emerald-950">Caché Cartográfica</div>
+              <div class="text-[11px] text-slate-500">Guarda teselas visitadas</div>
             </div>
             <div class="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-2xs">
-              <div class="text-base mb-1">🎭</div>
-              <div class="text-xs font-extrabold text-emerald-950">Agenda Viva</div>
-              <div class="text-[11px] text-slate-500">Eventos y comercios al día</div>
+              <div class="text-base mb-1">⚡</div>
+              <div class="text-xs font-extrabold text-emerald-950">Cero Peso Extra</div>
+              <div class="text-[11px] text-slate-500">Instala en 2 segundos</div>
             </div>
           </div>
-          
-          <div class="flex flex-col sm:flex-row gap-3.5 w-full justify-center md:justify-start">
-            <button 
-              @click="notifyStore('App Store (iOS)')"
+
+          <!-- Estado: Ya Instalada -->
+          <div
+            v-if="isStandaloneInstalled"
+            class="w-full bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 flex items-center gap-3 text-left"
+          >
+            <span class="text-2xl">✅</span>
+            <div>
+              <div class="text-sm font-extrabold text-emerald-950">¡Zapatoqueando ya está activa como App en tu dispositivo!</div>
+              <div class="text-xs text-emerald-800 mt-0.5">Estás disfrutando la experiencia a pantalla completa.</div>
+            </div>
+          </div>
+
+          <!-- Botón Nativo 1-Clic (Android / Chrome / Edge / Desktop) -->
+          <div v-else class="w-full space-y-3">
+            <button
+              v-if="canPromptInstall"
+              @click="installPwaNow"
               type="button"
-              class="flex items-center justify-center gap-3 bg-emerald-950 hover:bg-emerald-900 text-white font-bold py-3.5 px-5 rounded-2xl transition-all shadow-md hover:-translate-y-0.5 cursor-pointer"
+              class="w-full flex items-center justify-center gap-3 bg-emerald-950 hover:bg-emerald-900 text-amber-400 font-extrabold py-4 px-6 rounded-2xl transition-all shadow-lg hover:-translate-y-0.5 cursor-pointer text-sm sm:text-base"
             >
-              <svg class="w-6 h-6 shrink-0 text-amber-400" fill="currentColor" viewBox="0 0 384 512"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
-              <div class="text-left">
-                <div class="text-[10px] uppercase tracking-widest opacity-75">Próximamente en</div>
-                <div class="text-base leading-tight font-extrabold">App Store</div>
-              </div>
+              <span>📲 Instalar Aplicación Ahora</span>
             </button>
-            <button 
-              @click="notifyStore('Google Play (Android)')"
-              type="button"
-              class="flex items-center justify-center gap-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 px-5 rounded-2xl transition-all shadow-md hover:-translate-y-0.5 cursor-pointer"
-            >
-              <svg class="w-6 h-6 shrink-0 text-amber-300" fill="currentColor" viewBox="0 0 512 512"><path d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6l-58.9-34.1-65.7 64.5 65.7 64.5 60.1-34.1c18-14.3 18-46.5-1.2-60.8zM104.6 499l280.8-161.2-60.1-60.1L104.6 499z"/></svg>
-              <div class="text-left">
-                <div class="text-[10px] uppercase tracking-widest opacity-75">Disponible pronto en</div>
-                <div class="text-base leading-tight font-extrabold">Google Play</div>
+
+            <!-- Guía directa para iPhone / Safari o navegadores sin prompt automático -->
+            <div class="bg-white border border-slate-200/90 rounded-2xl p-4 text-left space-y-2.5 w-full shadow-2xs">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                <span>🍎 / 🤖 Instalación directa desde tu navegador</span>
               </div>
-            </button>
+              <ol class="text-xs text-slate-600 space-y-1.5 font-medium">
+                <li class="flex items-start gap-2">
+                  <span class="w-5 h-5 rounded-full bg-emerald-950 text-amber-400 font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+                  <span>En <strong>iPhone (Safari)</strong> toca el botón <strong>Compartir (⬆️)</strong> abajo; en <strong>Android (Chrome)</strong> toca el menú <strong>⋮</strong> arriba a la derecha.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="w-5 h-5 rounded-full bg-emerald-950 text-amber-400 font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+                  <span>Selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a pantalla de inicio"</strong>.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="w-5 h-5 rounded-full bg-emerald-950 text-amber-400 font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+                  <span>Ábrela desde tu pantalla principal para usar el mapa a pantalla completa sin barras web.</span>
+                </li>
+              </ol>
+            </div>
           </div>
 
           <transition name="fade">
-            <div v-if="storeNotice" class="mt-4 bg-amber-50 border border-amber-300 text-emerald-950 text-xs font-semibold px-4 py-3 rounded-xl w-full">
+            <div v-if="storeNotice" class="mt-4 bg-amber-50 border border-amber-300 text-emerald-950 text-xs font-semibold px-4 py-3 rounded-xl w-full text-left">
               {{ storeNotice }}
             </div>
           </transition>
         </div>
-        
+
         <!-- Derecha: Mockup Esmeralda Clima de Seda -->
         <div class="hidden md:flex w-[360px] bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 items-center justify-center p-10 relative overflow-hidden shrink-0">
           <div class="absolute w-64 h-64 bg-amber-400/20 rounded-full blur-3xl -top-10 -right-10"></div>
@@ -102,39 +120,72 @@
 
             <div class="relative z-10 space-y-2.5">
               <div class="bg-white/95 backdrop-blur-md rounded-2xl p-3 shadow-lg border border-white/60">
-                <div class="text-[10px] font-extrabold uppercase text-emerald-700">🥾 Sendero Activo</div>
-                <div class="text-xs font-extrabold text-emerald-950">Mirador Guane</div>
+                <div class="text-[10px] font-extrabold uppercase text-emerald-700">🥾 App Fullscreen</div>
+                <div class="text-xs font-extrabold text-emerald-950">Pasaporte + Senderos GPS</div>
                 <div class="flex items-center gap-2 mt-1 text-[10px] font-bold text-slate-600 tabular-metrics">
-                  <span class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded">📏 2.4 km</span>
-                  <span>⏱️ 38 min</span>
+                  <span class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded">🎁 Beneficios</span>
+                  <span>🧭 Sin barra web</span>
                 </div>
               </div>
               <div class="text-white font-extrabold text-sm text-center drop-shadow-sm">
-                Explora Zapatoca en tiempo real
+                Plataforma Oficial Zapatoca
               </div>
             </div>
           </div>
         </div>
       </div>
-      
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
 const storeNotice = ref('')
+const canPromptInstall = ref(false)
+const isStandaloneInstalled = ref(false)
 
-const notifyStore = (storeName) => {
-  storeNotice.value = `¡La versión nativa para ${storeName} estará disponible muy pronto! Puedes agregar esta Web App directamente a tu pantalla de inicio y usar el GPS en vivo ahora mismo.`
+const syncInstallState = () => {
+  canPromptInstall.value = Boolean(window.__zapatoqueandoInstallPrompt)
+  const standaloneMedia = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches
+  const iosStandalone = Boolean(window.navigator.standalone)
+  isStandaloneInstalled.value = standaloneMedia || iosStandalone
+}
+
+const installPwaNow = async () => {
+  const promptEvent = window.__zapatoqueandoInstallPrompt
+  if (!promptEvent) return
+  promptEvent.prompt()
+  const choice = await promptEvent.userChoice.catch(() => null)
+  if (choice && choice.outcome === 'accepted') {
+    window.__zapatoqueandoInstallPrompt = null
+    canPromptInstall.value = false
+    storeNotice.value = '¡Excelente! Zapatoqueando se está agregando a la pantalla principal de tu dispositivo.'
+  }
+}
+
+const onInstalled = () => {
+  isStandaloneInstalled.value = true
+  canPromptInstall.value = false
+  storeNotice.value = '¡Aplicación instalada exitosamente!'
 }
 
 const close = () => {
   router.push('/')
 }
+
+onMounted(() => {
+  syncInstallState()
+  window.addEventListener('pwa-install-available', syncInstallState)
+  window.addEventListener('pwa-installed', onInstalled)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('pwa-install-available', syncInstallState)
+  window.removeEventListener('pwa-installed', onInstalled)
+})
 </script>
 
 <style scoped>

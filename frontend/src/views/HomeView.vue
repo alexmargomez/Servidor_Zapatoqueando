@@ -1,335 +1,560 @@
 <template>
   <div class="relative w-full h-screen h-dvh overflow-hidden bg-slate-100">
-    <!-- El Mapa (Protagonista 100% Pantalla) -->
+    <!-- El Mapa Interactivo -->
     <div id="osm-map" class="absolute inset-0 w-full h-full z-0" @click="isSearchFocused = false"></div>
-    
-    <!-- Buscador Flotante Estilo Plataforma (Search / Filtros / Ruta Activa) -->
-    <div class="absolute top-[54px] sm:top-[68px] md:top-24 left-2.5 right-2.5 sm:left-3 sm:right-3 md:left-6 md:right-auto md:w-[440px] z-[1000] pointer-events-none flex flex-col gap-1.5">
-      
-      <!-- Input de Búsqueda Principal -->
+
+    <!-- ===================================================================== -->
+    <!-- DESKTOP (>= md): PANEL EXPLORADOR LATERAL IZQUIERDO ESTILO PLATAFORMA -->
+    <!-- ===================================================================== -->
+    <aside
+      :class="[
+        'hidden md:flex fixed top-16 bottom-0 left-0 z-[1008] bg-stone-50/97 backdrop-blur-2xl border-r border-slate-200/90 shadow-[10px_0_32px_rgba(5,46,22,0.10)] flex-col transition-all duration-300',
+        isDesktopExplorerOpen ? 'w-[390px] xl:w-[420px]' : 'w-0 border-r-0'
+      ]"
+    >
+      <!-- Pestaña Lateral para Plegar / Desplegar el Explorador en Desktop -->
+      <button
+        @click="toggleDesktopExplorer"
+        type="button"
+        :title="isDesktopExplorerOpen ? 'Ocultar panel explorador y ver mapa completo' : 'Abrir panel explorador'"
+        class="absolute top-4 -right-10 z-20 bg-white hover:bg-emerald-50 text-emerald-950 border border-slate-200/90 border-l-0 rounded-r-xl shadow-md w-10 h-11 flex items-center justify-center cursor-pointer transition-colors"
+      >
+        <span class="text-xs font-black">{{ isDesktopExplorerOpen ? '◀' : '🧭' }}</span>
+      </button>
+
+      <div v-show="isDesktopExplorerOpen" class="flex flex-col h-full w-full overflow-hidden">
+        <!-- Cabecera Fija del Explorador Desktop: Buscador + Filtros + Estado -->
+        <div class="p-3.5 bg-white border-b border-slate-200/80 space-y-2.5 shrink-0">
+          <!-- Buscador Integrado -->
+          <div class="relative">
+            <div class="bg-stone-100/90 rounded-2xl border border-slate-200/90 flex items-center px-3.5 py-2 transition-all focus-within:bg-white focus-within:border-emerald-700 focus-within:ring-2 ring-emerald-700/15">
+              <svg class="w-4 h-4 text-emerald-800/70 mr-2.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+              <input
+                v-model="searchQuery"
+                @focus="isSearchFocused = true"
+                @input="onSearchInput"
+                type="text"
+                placeholder="Buscar hoteles, cafés, atractivos..."
+                class="bg-transparent border-none outline-none w-full text-emerald-950 font-semibold placeholder-slate-400 text-sm"
+              />
+              <button
+                v-if="hasActiveFilter"
+                @click="clearFilters"
+                type="button"
+                title="Limpiar filtros"
+                class="text-slate-400 hover:text-rose-600 p-1 rounded-full hover:bg-rose-50 transition-colors shrink-0 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <!-- Tira de Chips de Herramientas y Categorías -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              @click="toggleBenefitsFilter"
+              type="button"
+              :class="[
+                'px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition-all flex items-center gap-1 cursor-pointer border',
+                onlyWithBenefits
+                  ? 'bg-amber-400 text-emerald-950 border-amber-500 shadow-xs'
+                  : 'bg-amber-50 text-emerald-950 hover:bg-amber-100 border-amber-300/80'
+              ]"
+            >
+              <span>🎁 Beneficios</span>
+              <span class="text-[9px] px-1.5 py-0.2 rounded-full tabular-metrics bg-emerald-950 text-amber-300">{{ partnerBenefitsCount }}</span>
+            </button>
+
+            <button
+              @click="showPlansPicker = !showPlansPicker"
+              type="button"
+              :class="[
+                'px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition-all flex items-center gap-1 cursor-pointer border',
+                activeCuratedPlanId
+                  ? 'bg-emerald-950 text-amber-400 border-emerald-900 shadow-xs'
+                  : 'bg-stone-50 text-emerald-950 hover:bg-emerald-50 border-slate-200'
+              ]"
+            >
+              <span>✨ {{ activeCuratedPlan ? activeCuratedPlan.shortTitle : 'Planes 1 Clic' }}</span>
+            </button>
+
+            <button
+              @click="toggleShowAllTrails"
+              type="button"
+              :class="[
+                'px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition-all flex items-center gap-1 cursor-pointer border',
+                showAllTrails
+                  ? 'bg-emerald-950 text-amber-400 border-emerald-900 shadow-xs'
+                  : 'bg-stone-50 text-emerald-950 hover:bg-emerald-50 border-slate-200'
+              ]"
+            >
+              <span>🥾 Senderos</span>
+            </button>
+
+            <button
+              v-if="savedPlaceIds.length > 0"
+              @click="toggleOnlySavedPlan"
+              type="button"
+              :class="[
+                'px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition-all flex items-center gap-1 cursor-pointer border',
+                onlySavedPlan
+                  ? 'bg-amber-400 text-emerald-950 border-amber-500 shadow-xs'
+                  : 'bg-stone-50 text-emerald-950 hover:bg-amber-50 border-amber-300'
+              ]"
+            >
+              <span>⭐ Mi Plan ({{ savedPlaceIds.length }})</span>
+            </button>
+          </div>
+
+          <!-- Categorías Deslizables -->
+          <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5">
+            <button
+              v-for="cat in categories"
+              :key="'desk-cat-' + cat.name"
+              @click="toggleCategory(cat.name)"
+              type="button"
+              :class="[
+                'shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all whitespace-nowrap flex items-center gap-1 cursor-pointer border',
+                activeCategories.includes(cat.name)
+                  ? 'bg-emerald-950 text-white border-emerald-900'
+                  : 'bg-stone-50 text-slate-600 hover:bg-slate-100 border-slate-200/80'
+              ]"
+            >
+              <span class="w-2 h-2 rounded-full shrink-0" :style="{ backgroundColor: cat.color }"></span>
+              <span>{{ cat.icon }} {{ cat.name }}</span>
+            </button>
+          </div>
+
+          <!-- Selector Desplegable de Planes Curados -->
+          <div v-if="showPlansPicker" class="bg-stone-50 rounded-2xl border border-slate-200 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-emerald-950">🧭 Recorridos sugeridos en 1 clic</span>
+              <button @click="showPlansPicker = false" type="button" class="text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="grid grid-cols-1 gap-1.5">
+              <button
+                v-for="plan in curatedPlans"
+                :key="'desk-plan-' + plan.id"
+                type="button"
+                @click="selectCuratedPlan(plan.id)"
+                :class="[
+                  'text-left p-2 rounded-xl border transition-all cursor-pointer flex items-start gap-2',
+                  activeCuratedPlanId === plan.id
+                    ? 'bg-emerald-950 text-white border-emerald-900'
+                    : 'bg-white hover:bg-amber-50/70 text-emerald-950 border-slate-200/80'
+                ]"
+              >
+                <span class="text-sm leading-none mt-0.5">{{ plan.icon }}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold leading-tight">{{ plan.title }}</div>
+                  <div :class="['text-[10px] mt-0.5 leading-snug', activeCuratedPlanId === plan.id ? 'text-amber-300' : 'text-slate-500']">{{ plan.subtitle }}</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- HUD de Guía Peatonal o Ruta Activa en Desktop -->
+          <div v-if="activeGuide" class="bg-emerald-950 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center justify-between gap-2 border border-amber-400/50">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-5 h-5 rounded-full bg-amber-400 text-emerald-950 flex items-center justify-center text-[11px] font-black shrink-0">🧭</span>
+              <span class="truncate font-extrabold text-xs">{{ activeGuide.targetName }}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="bg-white/15 text-amber-300 px-1.5 py-0.5 rounded text-[10px] font-extrabold tabular-metrics">{{ activeGuide.distanceLabel }} · ~{{ activeGuide.walkingMinutes }}m</span>
+              <button @click="clearGuideLine" type="button" class="text-slate-300 hover:text-rose-400 font-bold px-1 cursor-pointer">✕</button>
+            </div>
+          </div>
+
+          <div v-if="activeRouteBanner" class="bg-amber-50/80 text-emerald-950 text-xs font-bold rounded-xl overflow-hidden border border-amber-300">
+            <div v-if="activeRouteBanner.difficulty_breakdown && activeRouteBanner.difficulty_breakdown.length > 0" class="w-full h-1 flex bg-slate-100">
+              <div
+                v-for="seg in activeRouteBanner.difficulty_breakdown"
+                :key="'dseg-' + seg.difficulty"
+                class="h-full"
+                :style="{ width: `${seg.percent ?? seg.percentage ?? 100}%`, backgroundColor: seg.color }"
+              ></div>
+            </div>
+            <div class="px-2.5 py-2 flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="truncate font-extrabold text-xs">🥾 {{ activeRouteBanner.name }}</span>
+                <span class="shrink-0 text-[10px] bg-white px-1.5 py-0.5 rounded-full border border-amber-200 tabular-metrics">{{ activeRouteBanner.distance_label }}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button @click="centerActiveRoute" type="button" title="Centrar ruta" class="bg-white px-1.5 py-0.5 rounded-full text-[10px] border border-slate-200 cursor-pointer">🎯</button>
+                <button v-if="activeRouteBanner.startCoord" @click="openActiveRouteStart" type="button" class="bg-amber-300/90 text-emerald-950 px-2 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer">🟢 Inicio</button>
+                <button @click="clearSelectedRoute" type="button" class="text-slate-400 hover:text-rose-600 font-bold px-1 cursor-pointer">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pestañas del Feed Explorador -->
+          <div class="grid grid-cols-3 gap-1 bg-stone-100 p-1 rounded-xl border border-slate-200/70">
+            <button
+              @click="explorerTab = 'all'"
+              type="button"
+              :class="[
+                'py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1',
+                explorerTab === 'all' ? 'bg-white text-emerald-950 shadow-2xs' : 'text-slate-500 hover:text-emerald-950'
+              ]"
+            >
+              <span>📍 Explorar</span>
+              <span class="text-[10px] text-slate-400 tabular-metrics">({{ explorerPlacesList.length }})</span>
+            </button>
+            <button
+              @click="explorerTab = 'benefits'"
+              type="button"
+              :class="[
+                'py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1',
+                explorerTab === 'benefits' ? 'bg-white text-emerald-950 shadow-2xs' : 'text-slate-500 hover:text-emerald-950'
+              ]"
+            >
+              <span>🎁 Cupones</span>
+              <span class="text-[10px] text-amber-700 tabular-metrics">({{ partnerBenefitsCount }})</span>
+            </button>
+            <button
+              @click="explorerTab = 'highlights'"
+              type="button"
+              :class="[
+                'py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1',
+                explorerTab === 'highlights' ? 'bg-white text-emerald-950 shadow-2xs' : 'text-slate-500 hover:text-emerald-950'
+              ]"
+            >
+              <span>🎭 Agenda</span>
+              <span class="text-[10px] text-slate-400 tabular-metrics">({{ posters.length }})</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista Interactiva de Tarjetas del Explorador Desktop -->
+        <div class="flex-1 overflow-y-auto p-3 space-y-2.5 hide-scrollbar">
+          <div v-if="loading" class="py-12 flex flex-col items-center justify-center gap-2 text-slate-400">
+            <div class="w-8 h-8 border-3 border-emerald-800 border-t-amber-400 rounded-full animate-spin"></div>
+            <span class="text-xs font-bold">Sincronizando directorio...</span>
+          </div>
+
+          <!-- Pestaña Agenda / Destacados -->
+          <template v-else-if="explorerTab === 'highlights'">
+            <div v-if="posters.length === 0" class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200/70">
+              No hay eventos o campañas destacadas en este momento.
+            </div>
+            <div
+              v-for="poster in posters"
+              :key="'desk-poster-' + poster.id"
+              @click="selectedPoster = poster; selectedPlace = null"
+              class="bg-white rounded-2xl overflow-hidden border border-slate-200/80 hover:border-amber-400 shadow-2xs hover:shadow-md transition-all cursor-pointer group"
+            >
+              <div class="h-32 w-full relative overflow-hidden bg-slate-100">
+                <img :src="getPosterImage(poster)" :alt="poster.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider shadow-xs" :class="poster.type === 'event' ? 'bg-amber-400 text-emerald-950' : 'bg-emerald-950 text-amber-300'">
+                  {{ poster.type === 'event' ? '🎉 Evento Cultural' : '⭐ Destacado' }}
+                </span>
+              </div>
+              <div class="p-3">
+                <h4 class="font-extrabold text-sm text-emerald-950 truncate">{{ poster.title }}</h4>
+                <p class="text-xs text-slate-500 line-clamp-2 mt-0.5">{{ poster.description || 'Experiencia destacada en Zapatoca.' }}</p>
+              </div>
+            </div>
+          </template>
+
+          <!-- Pestañas Explorar / Cupones -->
+          <template v-else>
+            <!-- Mini Tira de Destacados arriba cuando no hay filtro activo -->
+            <div v-if="explorerTab === 'all' && !hasActiveFilter && posters.length > 0" class="pb-1">
+              <div class="flex items-center justify-between mb-1.5 px-0.5">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">✨ En cartelera hoy</span>
+                <button @click="explorerTab = 'highlights'" type="button" class="text-[11px] font-bold text-emerald-800 hover:underline cursor-pointer">Ver todos →</button>
+              </div>
+              <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+                <div
+                  v-for="poster in posters.slice(0, 5)"
+                  :key="'mini-post-' + poster.id"
+                  @click="selectedPoster = poster; selectedPlace = null"
+                  class="shrink-0 w-44 h-24 rounded-2xl overflow-hidden relative cursor-pointer border border-slate-200 shadow-2xs group"
+                >
+                  <img :src="getPosterImage(poster)" :alt="poster.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent p-2 flex flex-col justify-end">
+                    <span class="text-[9px] font-extrabold text-amber-300 uppercase">{{ poster.type === 'event' ? 'Evento' : 'Destacado' }}</span>
+                    <p class="text-white font-bold text-xs truncate">{{ poster.title }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              v-if="(explorerTab === 'benefits' ? partnerPlacesWithOffers : explorerPlacesList).length === 0"
+              class="bg-white rounded-2xl p-6 text-center border border-slate-200/80 space-y-2"
+            >
+              <p class="text-xs font-bold text-slate-600">No encontramos lugares con estos filtros.</p>
+              <button @click="clearFilters" type="button" class="text-xs font-extrabold text-emerald-800 underline cursor-pointer">Restablecer filtros</button>
+            </div>
+
+            <!-- Tarjetas Ricas estilo Airbnb / AllTrails sincronizadas con el Mapa -->
+            <div
+              v-for="place in (explorerTab === 'benefits' ? partnerPlacesWithOffers : explorerPlacesList)"
+              :key="'exp-' + place.place_id"
+              @mouseenter="previewPlaceOnMap(place)"
+              @click="selectExplorerPlace(place)"
+              :class="[
+                'bg-white rounded-2xl p-3 border transition-all cursor-pointer flex gap-3 items-start group',
+                selectedPlace && String(selectedPlace.place_id) === String(place.place_id)
+                  ? 'border-emerald-800 ring-2 ring-emerald-800/15 shadow-md'
+                  : place.is_partner || place.offer_title
+                    ? 'border-amber-300/80 hover:border-amber-400 shadow-2xs hover:shadow-md'
+                    : 'border-slate-200/80 hover:border-emerald-700/40 shadow-2xs hover:shadow-sm'
+              ]"
+            >
+              <div class="relative shrink-0 w-20 h-20 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
+                <img :src="place.image_url || '/logo.png'" :alt="place.name" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                <span v-if="place.is_partner || place.offer_title" class="absolute top-1 left-1 bg-emerald-950/90 text-amber-300 text-[9px] font-black px-1.5 py-0.5 rounded-md">
+                  ★ Aliado
+                </span>
+              </div>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-1.5">
+                  <h4 class="font-extrabold text-sm text-emerald-950 leading-tight truncate group-hover:text-emerald-800">{{ place.name }}</h4>
+                  <span v-if="place.rating" class="shrink-0 text-[11px] font-extrabold text-emerald-950 bg-stone-100 px-1.5 py-0.5 rounded-md tabular-metrics">
+                    ⭐ {{ Number(place.rating).toFixed(1) }}
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-1.5 text-[11px] text-slate-500 mt-0.5 truncate">
+                  <span class="w-2 h-2 rounded-full shrink-0" :style="{ backgroundColor: getCategoryColor(place.category) }"></span>
+                  <span class="font-semibold text-slate-600">{{ place.category }}</span>
+                  <span v-if="getDistanceFromUser(place)" class="text-emerald-800 font-extrabold tabular-metrics">· 📍 {{ getDistanceFromUser(place) }}</span>
+                </div>
+
+                <p v-if="place.specialty || place.description" class="text-[11px] text-slate-500 line-clamp-1 mt-1">
+                  {{ place.specialty || place.description }}
+                </p>
+
+                <div class="mt-2 flex items-center justify-between gap-2">
+                  <span v-if="place.offer_title" class="inline-flex items-center gap-1 text-[10px] font-extrabold text-amber-950 bg-amber-100/90 border border-amber-300/80 px-2 py-0.5 rounded-lg truncate max-w-[190px]">
+                    🎁 {{ place.offer_title }}
+                  </span>
+                  <span v-else-if="place.schedule" class="text-[10px] font-semibold text-slate-400 truncate">
+                    🕒 {{ place.schedule }}
+                  </span>
+                  <span v-else></span>
+
+                  <button
+                    @click.stop="openDirections(place)"
+                    type="button"
+                    class="shrink-0 text-[10px] font-extrabold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded-lg transition-colors cursor-pointer"
+                    title="Trazar guía peatonal en el mapa"
+                  >
+                    🧭 Guiarme
+                  </button>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- MÓVIL (< md): BUSCADOR COMPACTO SUPERIOR + CHIPS 1 FILA + HUD RUTA    -->
+    <!-- ===================================================================== -->
+    <div
+      style="margin-top: env(safe-area-inset-top, 0px);"
+      class="md:hidden absolute top-[44px] left-2.5 right-2.5 z-[1000] pointer-events-none flex flex-col gap-1.5"
+    >
+      <!-- Input de Búsqueda Móvil -->
       <div class="relative pointer-events-auto">
-        <div class="bg-white/95 backdrop-blur-xl rounded-full shadow-[0_8px_24px_rgba(5,46,22,0.15)] border border-white/80 flex items-center px-3.5 py-1.5 md:px-4 md:py-2.5 transition-all focus-within:ring-2 ring-amber-400">
-          <svg class="w-4 h-4 md:w-5 md:h-5 text-emerald-800/60 mr-2.5 md:mr-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-          <input 
+        <div class="bg-white/95 backdrop-blur-xl rounded-full shadow-[0_8px_24px_rgba(5,46,22,0.15)] border border-white/80 flex items-center px-3.5 py-1.5 transition-all focus-within:ring-2 ring-amber-400">
+          <svg class="w-4 h-4 text-emerald-800/60 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          <input
             ref="searchInputRef"
-            v-model="searchQuery" 
+            v-model="searchQuery"
             @focus="isSearchFocused = true"
             @input="onSearchInput"
-            type="text" 
-            placeholder="Buscar hoteles, cafés, atractivos..." 
-            class="bg-transparent border-none outline-none w-full text-emerald-950 font-semibold placeholder-slate-400 text-xs sm:text-sm md:text-base" 
+            type="text"
+            placeholder="Buscar hoteles, cafés, atractivos..."
+            class="bg-transparent border-none outline-none w-full text-emerald-950 font-semibold placeholder-slate-400 text-xs"
           />
-          <button 
-            v-if="searchQuery || activeCategories.length > 0" 
-            @click="clearFilters" 
+          <button
+            v-if="hasActiveFilter"
+            @click="clearFilters"
             type="button"
-            title="Limpiar filtros"
-            class="text-slate-400 hover:text-rose-600 p-1 rounded-full hover:bg-rose-50 transition-colors shrink-0 mr-1 cursor-pointer"
+            class="text-slate-400 hover:text-rose-600 p-1 rounded-full shrink-0 mr-1 cursor-pointer text-xs font-bold"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            ✕
           </button>
-          <button 
-            @click="showCategoryChips = !showCategoryChips" 
+          <button
+            @click="showCategoryChips = !showCategoryChips"
             type="button"
-            :title="showCategoryChips ? 'Ocultar categorías' : 'Mostrar categorías'"
             :class="[
-              'rounded-full p-1.5 md:p-2 transition-all shrink-0 ml-1 shadow-sm cursor-pointer flex items-center gap-1',
-              activeCategories.length > 0 ? 'bg-amber-400 text-emerald-950 hover:bg-amber-300 font-extrabold px-2' : 'bg-emerald-950 text-white hover:bg-emerald-900'
+              'rounded-full p-1.5 transition-all shrink-0 shadow-xs cursor-pointer flex items-center gap-1',
+              activeCategories.length > 0 ? 'bg-amber-400 text-emerald-950 font-extrabold px-2' : 'bg-emerald-950 text-white'
             ]"
           >
-            <svg class="w-3.5 h-3.5 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
             <span v-if="activeCategories.length > 0" class="text-[10px] tabular-metrics">{{ activeCategories.length }}</span>
           </button>
         </div>
 
-        <!-- Dropdown de Resultados de Búsqueda -->
-        <div 
-          v-if="isSearchFocused && searchQuery.trim().length > 0" 
-          class="absolute top-full left-0 right-0 mt-1.5 bg-white/95 backdrop-blur-xl rounded-2xl shadow-[0_20px_40px_rgba(5,46,22,0.18)] border border-emerald-950/10 max-h-64 overflow-y-auto z-50 divide-y divide-slate-100"
+        <!-- Dropdown de Resultados Rápidos Móvil -->
+        <div
+          v-if="isSearchFocused && searchQuery.trim().length > 0"
+          class="absolute top-full left-0 right-0 mt-1.5 bg-white/96 backdrop-blur-xl rounded-2xl shadow-2xl border border-emerald-950/10 max-h-60 overflow-y-auto z-50 divide-y divide-slate-100"
         >
-          <div v-if="searchResults.length === 0" class="p-4 text-center text-sm text-slate-500">
-            No encontramos lugares para "<span class="font-bold text-emerald-950">{{ searchQuery }}</span>"
+          <div v-if="searchResults.length === 0" class="p-3.5 text-center text-xs text-slate-500">
+            Sin resultados para "<span class="font-bold text-emerald-950">{{ searchQuery }}</span>"
           </div>
-          <button 
-            v-for="place in searchResults" 
-            :key="place.place_id"
+          <button
+            v-for="place in searchResults"
+            :key="'mob-res-' + place.place_id"
             type="button"
             @click="selectSearchResult(place)"
-            class="w-full px-4 py-2.5 text-left hover:bg-emerald-50/70 transition-colors flex items-center gap-3 cursor-pointer"
+            class="w-full px-3.5 py-2.5 text-left hover:bg-emerald-50/70 flex items-center gap-2.5 cursor-pointer"
           >
-            <img :src="place.image_url || '/logo.png'" :alt="place.name" class="w-9 h-9 rounded-xl object-cover shrink-0 bg-slate-100 border border-slate-200" />
+            <img :src="place.image_url || '/logo.png'" :alt="place.name" class="w-8 h-8 rounded-lg object-cover shrink-0 bg-slate-100 border border-slate-200" />
             <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-2">
-                <div class="font-extrabold text-xs sm:text-sm text-emerald-950 truncate">{{ place.name }}</div>
-                <span v-if="getDistanceFromUser(place)" class="text-[10px] font-bold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-full shrink-0 tabular-metrics">
-                  {{ getDistanceFromUser(place) }}
-                </span>
-              </div>
-              <div class="text-[11px] text-slate-500 truncate flex items-center gap-1.5 mt-0.5">
-                <span class="inline-block w-2 h-2 rounded-full shrink-0" :style="{ backgroundColor: getCategoryColor(place.category) }"></span>
-                <span class="font-medium text-slate-600">{{ place.category || 'Lugar' }}</span>
-                <span v-if="place.formatted_address" class="text-slate-400">· {{ place.formatted_address }}</span>
-              </div>
+              <div class="font-extrabold text-xs text-emerald-950 truncate">{{ place.name }}</div>
+              <div class="text-[10px] text-slate-500 truncate">{{ place.category }} {{ place.formatted_address ? `· ${place.formatted_address}` : '' }}</div>
             </div>
           </button>
         </div>
       </div>
 
-      <!-- Chips de Herramientas + Categorías (1 sola fila deslizable en celular para no tapar el mapa) -->
-      <div v-show="showCategoryChips" class="flex flex-nowrap md:flex-wrap overflow-x-auto hide-scrollbar items-center gap-1.5 pointer-events-auto py-0.5">
-        <!-- Chip Estrella: Comercios con Beneficio / Cupón -->
+      <!-- Chips Móviles Deslizables en 1 Sola Fila -->
+      <div v-show="showCategoryChips" class="flex flex-nowrap overflow-x-auto hide-scrollbar items-center gap-1.5 pointer-events-auto py-0.5">
         <button
           @click="toggleBenefitsFilter"
           type="button"
           :class="[
-            'shrink-0 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full shadow-sm text-[11px] md:text-xs font-extrabold transition-all whitespace-nowrap flex items-center gap-1 cursor-pointer border',
-            onlyWithBenefits
-              ? 'bg-amber-400 text-emerald-950 border-amber-500 shadow-md'
-              : 'bg-amber-50/95 backdrop-blur-md text-emerald-950 hover:bg-amber-100 border-amber-300/90'
+            'shrink-0 px-2.5 py-1 rounded-full shadow-xs text-[11px] font-extrabold whitespace-nowrap flex items-center gap-1 cursor-pointer border',
+            onlyWithBenefits ? 'bg-amber-400 text-emerald-950 border-amber-500' : 'bg-amber-50/95 backdrop-blur-md text-emerald-950 border-amber-300/90'
           ]"
-          title="Ver comercios aliados que dan descuentos o cortesías por usar Zapatoqueando"
         >
           <span>🎁 Beneficios</span>
-          <span class="text-[9px] px-1.5 py-0.2 rounded-full tabular-metrics bg-emerald-950 text-amber-300">
-            {{ partnerBenefitsCount }}
-          </span>
+          <span class="text-[9px] px-1.5 rounded-full tabular-metrics bg-emerald-950 text-amber-300">{{ partnerBenefitsCount }}</span>
         </button>
 
-        <!-- Chip: Planes Curados en 1 Clic -->
         <button
           @click="showPlansPicker = !showPlansPicker"
           type="button"
           :class="[
-            'shrink-0 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full shadow-sm text-[11px] md:text-xs font-extrabold transition-all whitespace-nowrap flex items-center gap-1 cursor-pointer border',
-            activeCuratedPlanId
-              ? 'bg-emerald-950 text-amber-400 border-emerald-900 shadow-md'
-              : 'bg-white/95 backdrop-blur-md text-emerald-950 hover:bg-emerald-50 border-emerald-200'
+            'shrink-0 px-2.5 py-1 rounded-full shadow-xs text-[11px] font-extrabold whitespace-nowrap flex items-center gap-1 cursor-pointer border',
+            activeCuratedPlanId ? 'bg-emerald-950 text-amber-400 border-emerald-900' : 'bg-white/95 backdrop-blur-md text-emerald-950 border-emerald-200'
           ]"
-          title="Armar plan de recorrido temático en 1 clic"
         >
           <span>✨ {{ activeCuratedPlan ? activeCuratedPlan.shortTitle : 'Planes 1 Clic' }}</span>
         </button>
 
-        <!-- Chip: Ver Red de Senderos en el Mapa -->
         <button
           @click="toggleShowAllTrails"
           type="button"
           :class="[
-            'shrink-0 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full shadow-sm text-[11px] md:text-xs font-extrabold transition-all whitespace-nowrap flex items-center gap-1 cursor-pointer border',
-            showAllTrails
-              ? 'bg-emerald-950 text-amber-400 border-emerald-900 shadow-md'
-              : 'bg-white/95 backdrop-blur-md text-emerald-950 hover:bg-emerald-50 border-emerald-200'
+            'shrink-0 px-2.5 py-1 rounded-full shadow-xs text-[11px] font-extrabold whitespace-nowrap flex items-center gap-1 cursor-pointer border',
+            showAllTrails ? 'bg-emerald-950 text-amber-400 border-emerald-900' : 'bg-white/95 backdrop-blur-md text-emerald-950 border-emerald-200'
           ]"
-          title="Superponer todos los senderos ecológicos por color de dificultad en el mapa"
         >
           <span>🥾 Senderos</span>
         </button>
 
-        <!-- Chip: Mi Plan Personal Guardado -->
         <button
-          v-if="savedPlaceIds.length > 0"
-          @click="toggleOnlySavedPlan"
+          v-for="cat in categories"
+          :key="'mob-cat-' + cat.name"
+          @click="toggleCategory(cat.name)"
           type="button"
           :class="[
-            'shrink-0 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full shadow-sm text-[11px] md:text-xs font-extrabold transition-all whitespace-nowrap flex items-center gap-1 cursor-pointer border',
-            onlySavedPlan
-              ? 'bg-amber-400 text-emerald-950 border-amber-500 shadow-md'
-              : 'bg-white/95 backdrop-blur-md text-emerald-950 hover:bg-amber-50 border-amber-300'
+            'shrink-0 px-2.5 py-1 rounded-full shadow-xs text-[11px] font-bold whitespace-nowrap flex items-center gap-1 cursor-pointer border',
+            activeCategories.includes(cat.name) ? 'bg-emerald-950 text-white border-emerald-900' : 'bg-white/92 backdrop-blur-md text-slate-700 border-white/80'
           ]"
-          title="Ver lugares guardados en Mi Plan"
         >
-          <span>⭐ Mi Plan</span>
-          <span class="text-[9px] px-1.5 py-0.2 rounded-full tabular-metrics bg-emerald-950 text-amber-300">
-            {{ savedPlaceIds.length }}
-          </span>
-        </button>
-
-        <!-- Categorías Tradicionales -->
-        <button v-for="cat in categories" :key="cat.name" @click="toggleCategory(cat.name)"
-          type="button"
-          :class="[
-            'shrink-0 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full shadow-sm text-[11px] md:text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1 cursor-pointer border',
-            activeCategories.includes(cat.name) 
-              ? 'bg-emerald-950 text-white border-emerald-900 shadow-md' 
-              : 'bg-white/92 backdrop-blur-md text-slate-700 hover:bg-white border-white/80'
-          ]">
           <span class="w-2 h-2 rounded-full shrink-0" :style="{ backgroundColor: cat.color }"></span>
           <span>{{ cat.icon }} {{ cat.name }}</span>
-          <span v-if="getCategoryCount(cat.name) > 0" :class="['text-[9px] px-1.5 py-0.2 rounded-full tabular-metrics', activeCategories.includes(cat.name) ? 'bg-white/20 text-amber-300' : 'bg-slate-100 text-slate-500']">
-            {{ getCategoryCount(cat.name) }}
-          </span>
         </button>
       </div>
 
-      <!-- Selector Desplegable de Planes Curados en 1 Clic -->
-      <div
-        v-if="showPlansPicker"
-        class="bg-white/95 backdrop-blur-xl rounded-2xl shadow-xl border border-emerald-950/10 p-2.5 pointer-events-auto space-y-2"
-      >
+      <!-- Selector Móvil de Planes 1 Clic -->
+      <div v-if="showPlansPicker" class="bg-white/96 backdrop-blur-xl rounded-2xl shadow-xl border border-emerald-950/10 p-2.5 pointer-events-auto space-y-1.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-emerald-950">🧭 ¿Qué plan quieres hacer hoy en Zapatoca?</span>
-          <button @click="showPlansPicker = false" type="button" class="text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer">✕</button>
+          <span class="text-xs font-extrabold text-emerald-950">🧭 ¿Qué plan quieres hacer hoy?</span>
+          <button @click="showPlansPicker = false" type="button" class="text-slate-400 text-xs font-bold cursor-pointer">✕</button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+        <div class="grid grid-cols-1 gap-1.5">
           <button
             v-for="plan in curatedPlans"
-            :key="plan.id"
+            :key="'mob-plan-' + plan.id"
             type="button"
             @click="selectCuratedPlan(plan.id)"
             :class="[
               'text-left p-2 rounded-xl border transition-all cursor-pointer flex items-start gap-2',
-              activeCuratedPlanId === plan.id
-                ? 'bg-emerald-950 text-white border-emerald-900 shadow-sm'
-                : 'bg-stone-50 hover:bg-amber-50/70 text-emerald-950 border-slate-200/80'
+              activeCuratedPlanId === plan.id ? 'bg-emerald-950 text-white border-emerald-900' : 'bg-stone-50 text-emerald-950 border-slate-200/80'
             ]"
           >
-            <span class="text-base leading-none mt-0.5">{{ plan.icon }}</span>
+            <span class="text-sm leading-none mt-0.5">{{ plan.icon }}</span>
             <div class="min-w-0">
               <div class="text-xs font-extrabold leading-tight">{{ plan.title }}</div>
-              <div :class="['text-[10px] mt-0.5 leading-snug', activeCuratedPlanId === plan.id ? 'text-amber-300' : 'text-slate-500']">
-                {{ plan.subtitle }}
-              </div>
+              <div :class="['text-[10px] mt-0.5', activeCuratedPlanId === plan.id ? 'text-amber-300' : 'text-slate-500']">{{ plan.subtitle }}</div>
             </div>
-          </button>
-        </div>
-        <div v-if="activeCuratedPlanId" class="pt-1 flex justify-end">
-          <button @click="selectCuratedPlan(null)" type="button" class="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer">
-            Quitar plan activo
           </button>
         </div>
       </div>
 
-      <!-- Píldoras de Estado: Filtro Activo, Guía Peatonal o HUD Compacto de Ruta -->
-      <div v-if="hasActiveFilter || activeRouteBanner || activeGuide" class="flex flex-col gap-1.5 pointer-events-auto">
-        <div v-if="hasActiveFilter" class="flex flex-wrap items-center gap-1.5">
-          <div class="bg-emerald-950/90 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md flex items-center gap-1.5 border border-white/15">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-            <span class="tabular-metrics">{{ filteredPlacesCount }} lugares en el mapa</span>
-            <button @click="clearFilters" type="button" class="text-amber-300 hover:text-amber-200 underline ml-1 cursor-pointer">Ver todos</button>
-          </div>
-        </div>
-
-        <!-- HUD Compacto de Guía Peatonal Interna -->
-        <div
-          v-if="activeGuide"
-          class="bg-emerald-950/95 backdrop-blur-xl text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-lg flex items-center justify-between gap-2 border border-amber-400/50"
-        >
+      <!-- HUD Compacto Móvil (Guía o Ruta Activa) -->
+      <div v-if="activeGuide || activeRouteBanner" class="flex flex-col gap-1.5 pointer-events-auto">
+        <div v-if="activeGuide" class="bg-emerald-950/95 backdrop-blur-xl text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-lg flex items-center justify-between gap-2 border border-amber-400/50">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="w-5 h-5 rounded-full bg-amber-400 text-emerald-950 flex items-center justify-center text-[11px] font-black shrink-0">🧭</span>
-            <div class="truncate font-extrabold text-white text-[11px] sm:text-xs">
-              {{ activeGuide.targetName }}
-            </div>
+            <span class="truncate font-extrabold text-[11px]">{{ activeGuide.targetName }}</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <span class="bg-white/15 text-amber-300 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tabular-metrics whitespace-nowrap">
-              {{ activeGuide.distanceLabel }} · ~{{ activeGuide.walkingMinutes }}m
-            </span>
-            <button
-              v-if="!isTrackingLocation"
-              @click="toggleUserLocation"
-              type="button"
-              class="bg-amber-400 hover:bg-amber-300 text-emerald-950 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold cursor-pointer"
-              title="Activar mi ubicación GPS real"
-            >
-              📡 GPS
-            </button>
-            <button @click="clearGuideLine" type="button" title="Cerrar guía peatonal" class="text-slate-300 hover:text-rose-400 font-bold px-1 cursor-pointer">✕</button>
+            <span class="bg-white/15 text-amber-300 px-1.5 py-0.5 rounded text-[10px] font-extrabold tabular-metrics">{{ activeGuide.distanceLabel }} · ~{{ activeGuide.walkingMinutes }}m</span>
+            <button v-if="!isTrackingLocation" @click="toggleUserLocation" type="button" class="bg-amber-400 text-emerald-950 px-1.5 py-0.5 rounded text-[10px] font-extrabold cursor-pointer">📡 GPS</button>
+            <button @click="clearGuideLine" type="button" class="text-slate-300 font-bold px-1 cursor-pointer">✕</button>
           </div>
         </div>
 
-        <!-- HUD Ultra-Compacto de Ruta Seleccionada (No tapa el mapa en celular) -->
         <div v-if="activeRouteBanner" class="bg-white/95 backdrop-blur-md text-emerald-950 text-xs font-bold rounded-xl shadow-lg overflow-hidden border border-amber-400">
-          <!-- Barra superior fina multicolor de dificultad -->
           <div v-if="activeRouteBanner.difficulty_breakdown && activeRouteBanner.difficulty_breakdown.length > 0" class="w-full h-1 flex bg-slate-100">
             <div
               v-for="seg in activeRouteBanner.difficulty_breakdown"
-              :key="seg.difficulty"
+              :key="'mseg-' + seg.difficulty"
               class="h-full"
               :style="{ width: `${seg.percent ?? seg.percentage ?? 100}%`, backgroundColor: seg.color }"
-              :title="`${seg.difficulty}: ${seg.percent ?? seg.percentage ?? 100}%`"
             ></div>
           </div>
-
           <div class="px-2.5 py-1.5 flex items-center justify-between gap-1.5">
-            <!-- Nombre, dificultad y distancia en una sola línea -->
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full shrink-0" :style="{ backgroundColor: activeRouteBanner.color || '#eab308' }"></span>
-              <span class="truncate font-extrabold text-[11px] sm:text-xs">🥾 {{ activeRouteBanner.name }}</span>
-              <span v-if="activeRouteBanner.difficulty" class="shrink-0 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
-                {{ activeRouteBanner.difficulty }}
-              </span>
-              <span v-if="activeRouteBanner.distance_label" class="shrink-0 text-[10px] bg-emerald-50 text-emerald-800 px-1.5 py-0.5 rounded-full tabular-metrics border border-emerald-200/60">
-                {{ activeRouteBanner.distance_label }}
-              </span>
+              <span class="truncate font-extrabold text-[11px]">🥾 {{ activeRouteBanner.name }}</span>
+              <span v-if="activeRouteBanner.distance_label" class="shrink-0 text-[10px] bg-emerald-50 text-emerald-800 px-1.5 py-0.5 rounded-full tabular-metrics border border-emerald-200/60">{{ activeRouteBanner.distance_label }}</span>
             </div>
-
-            <!-- Botones compactos de acción -->
             <div class="flex items-center gap-1 shrink-0">
-              <button @click="centerActiveRoute" type="button" title="Centrar ruta completa en el mapa" class="text-emerald-800 hover:text-emerald-950 bg-emerald-100/80 px-1.5 py-0.5 rounded-full text-[10px] font-bold cursor-pointer">
-                🎯
-              </button>
-              <button v-if="activeRouteBanner.startCoord" @click="openActiveRouteStart" type="button" title="Guiarme al inicio" class="text-emerald-900 hover:bg-amber-300 bg-amber-200/80 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer">
-                🟢 Inicio
-              </button>
-              <router-link
-                to="/rutas"
-                title="Elegir otra ruta ecológica"
-                class="bg-slate-100 hover:bg-slate-200 text-emerald-950 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer"
-              >
-                🥾 Rutas
-              </router-link>
+              <button @click="centerActiveRoute" type="button" class="bg-emerald-100/80 text-emerald-900 px-1.5 py-0.5 rounded-full text-[10px] cursor-pointer">🎯</button>
+              <button v-if="activeRouteBanner.startCoord" @click="openActiveRouteStart" type="button" class="bg-amber-200/80 text-emerald-950 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer">🟢 Inicio</button>
               <button
                 v-if="routeNearbyPlaces.length > 0"
                 @click="showRouteStops = !showRouteStops"
                 type="button"
-                title="Ver paradas y recompensas cercanas al sendero"
                 :class="[
-                  'px-1.5 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer border transition-colors',
-                  showRouteStops
-                    ? 'bg-emerald-950 text-amber-300 border-emerald-900'
-                    : 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
+                  'px-1.5 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer border',
+                  showRouteStops ? 'bg-emerald-950 text-amber-300 border-emerald-900' : 'bg-amber-50 text-amber-900 border-amber-300'
                 ]"
               >
                 🍹 {{ routeNearbyPlaces.length }}
               </button>
-              <button @click="clearSelectedRoute" type="button" title="Salir de la ruta" class="text-slate-400 hover:text-rose-600 font-bold px-1 text-xs cursor-pointer">✕</button>
+              <button @click="clearSelectedRoute" type="button" class="text-slate-400 hover:text-rose-600 font-bold px-1 text-xs cursor-pointer">✕</button>
             </div>
           </div>
 
-          <!-- Desglose multicolor solo si tiene más de 1 tramo de dificultad distinta -->
-          <div
-            v-if="activeRouteBanner.difficulty_breakdown && activeRouteBanner.difficulty_breakdown.length > 1"
-            class="px-2.5 pb-1.5 flex flex-wrap items-center gap-2 text-[9px] text-slate-600"
-          >
-            <span v-for="seg in activeRouteBanner.difficulty_breakdown" :key="seg.difficulty" class="inline-flex items-center gap-1 tabular-metrics">
-              <span class="w-1.5 h-1.5 rounded-full" :style="{ backgroundColor: seg.color }"></span>
-              <span>{{ seg.difficulty }} {{ seg.percent ?? seg.percentage ?? 100 }}%</span>
-            </span>
-          </div>
-
-          <!-- Paradas cercanas desplegables bajo demanda (para no tapar el mapa) -->
-          <div v-if="showRouteStops && routeNearbyPlaces.length > 0" class="px-2.5 py-1.5 border-t border-slate-200/80 bg-stone-50/90">
-            <div class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-900 mb-1 flex items-center justify-between">
-              <span>🍹 Paradas cerca del sendero</span>
-              <button @click="showRouteStops = false" type="button" class="text-slate-400 hover:text-slate-600 font-bold cursor-pointer">Ocultar ▲</button>
-            </div>
+          <div v-if="showRouteStops && routeNearbyPlaces.length > 0" class="px-2.5 py-1.5 border-t border-slate-200/80 bg-stone-50/95">
             <div class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5">
               <button
                 v-for="stop in routeNearbyPlaces"
-                :key="stop.place_id"
+                :key="'mstop-' + stop.place_id"
                 type="button"
                 @click="selectSearchResult(stop)"
-                class="shrink-0 bg-white hover:bg-amber-50 border border-slate-200/90 hover:border-amber-300 rounded-lg px-2 py-1 text-left transition-all cursor-pointer flex items-center gap-1.5 max-w-[185px]"
+                class="shrink-0 bg-white border border-slate-200/90 rounded-lg px-2 py-1 text-left flex items-center gap-1.5 max-w-[180px] cursor-pointer"
               >
                 <img :src="stop.image_url || '/logo.png'" class="w-6 h-6 rounded-md object-cover shrink-0 border border-slate-200" />
                 <div class="min-w-0">
-                  <div class="text-[10px] font-extrabold text-emerald-950 truncate flex items-center gap-1">
-                    <span v-if="stop.is_partner" class="text-amber-500">★</span>
-                    <span>{{ stop.name }}</span>
-                  </div>
-                  <div class="text-[9px] text-emerald-800 font-bold truncate">
-                    {{ stop.offer_title ? `🎁 ${stop.offer_title}` : stop.category }}
-                  </div>
+                  <div class="text-[10px] font-extrabold text-emerald-950 truncate">{{ stop.name }}</div>
+                  <div class="text-[9px] text-emerald-800 font-bold truncate">{{ stop.offer_title ? `🎁 ${stop.offer_title}` : stop.category }}</div>
                 </div>
               </button>
             </div>
@@ -338,19 +563,166 @@
       </div>
     </div>
 
-    <!-- Controles Flotantes de Geolocalización GPS (Parte Inferior Derecha) -->
+    <!-- ===================================================================== -->
+    <!-- MÓVIL (< md): PÍLDORA INFERIOR + BANDEJA INTERACTIVA (SIN MARQUEE)    -->
+    <!-- ===================================================================== -->
+    <div
+      v-if="route.path === '/' && !isMobileExplorerOpen && !selectedPlace && !selectedPoster"
+      style="margin-bottom: env(safe-area-inset-bottom, 0px);"
+      class="md:hidden fixed bottom-[70px] left-3 z-[1006] pointer-events-auto"
+    >
+      <button
+        @click="setMobileExplorer(true)"
+        type="button"
+        class="bg-emerald-950/95 backdrop-blur-xl text-white pl-3 pr-3.5 py-2 rounded-full shadow-xl border border-white/15 flex items-center gap-2 text-xs font-extrabold cursor-pointer active:scale-95 transition-transform"
+      >
+        <span class="text-amber-400">🧭</span>
+        <span>Explorar ({{ explorerPlacesList.length }})</span>
+        <span v-if="partnerBenefitsCount > 0" class="bg-amber-400 text-emerald-950 text-[10px] font-black px-1.5 py-0.2 rounded-full">
+          🎁 {{ partnerBenefitsCount }}
+        </span>
+      </button>
+    </div>
+
+    <!-- Bandeja Deslizable Interactiva en Móvil (App Bottom Sheet) -->
+    <transition name="slide-up">
+      <div
+        v-if="route.path === '/' && isMobileExplorerOpen"
+        style="margin-bottom: env(safe-area-inset-bottom, 0px);"
+        :class="[
+          'md:hidden fixed left-0 right-0 bottom-[60px] z-[1012] bg-stone-50/98 backdrop-blur-2xl rounded-t-3xl shadow-[0_-14px_40px_rgba(5,46,22,0.22)] border-t border-emerald-950/10 flex flex-col pointer-events-auto transition-all duration-300',
+          isMobileSheetTall ? 'h-[80dvh]' : 'h-[54dvh]'
+        ]"
+      >
+        <!-- Barra de Arrastre / Tamaño -->
+        <div class="px-4 pt-2 pb-2 bg-white rounded-t-3xl border-b border-slate-200/80 shrink-0">
+          <div class="w-full flex justify-center pb-1.5" @click="isMobileSheetTall = !isMobileSheetTall">
+            <div class="w-10 h-1 rounded-full bg-slate-300 cursor-pointer"></div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-emerald-950 leading-tight">Explorar Zapatoca</h3>
+              <p class="text-[11px] text-slate-500">{{ explorerPlacesList.length }} lugares · {{ partnerBenefitsCount }} beneficios activos</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                @click="isMobileSheetTall = !isMobileSheetTall"
+                type="button"
+                class="bg-stone-100 text-slate-700 px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer"
+              >
+                {{ isMobileSheetTall ? 'Reducir ▾' : 'Ampliar ▴' }}
+              </button>
+              <button
+                @click="setMobileExplorer(false)"
+                type="button"
+                class="bg-slate-100 text-slate-600 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <!-- Pestañas de la Bandeja Móvil -->
+          <div class="grid grid-cols-3 gap-1 bg-stone-100 p-1 rounded-xl mt-2">
+            <button
+              @click="explorerTab = 'all'"
+              type="button"
+              :class="[
+                'py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer',
+                explorerTab === 'all' ? 'bg-white text-emerald-950 shadow-2xs' : 'text-slate-500'
+              ]"
+            >
+              📍 Lugares ({{ explorerPlacesList.length }})
+            </button>
+            <button
+              @click="explorerTab = 'benefits'"
+              type="button"
+              :class="[
+                'py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer',
+                explorerTab === 'benefits' ? 'bg-white text-emerald-950 shadow-2xs' : 'text-slate-500'
+              ]"
+            >
+              🎁 Cupones ({{ partnerBenefitsCount }})
+            </button>
+            <button
+              @click="explorerTab = 'highlights'"
+              type="button"
+              :class="[
+                'py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer',
+                explorerTab === 'highlights' ? 'bg-white text-emerald-950 shadow-2xs' : 'text-slate-500'
+              ]"
+            >
+              🎭 Agenda ({{ posters.length }})
+            </button>
+          </div>
+        </div>
+
+        <!-- Contenido Scrollable de la Bandeja Móvil -->
+        <div class="flex-1 overflow-y-auto p-3 space-y-2.5 hide-scrollbar">
+          <template v-if="explorerTab === 'highlights'">
+            <div
+              v-for="poster in posters"
+              :key="'mob-sheet-poster-' + poster.id"
+              @click="setMobileExplorer(false); selectedPoster = poster; selectedPlace = null"
+              class="bg-white rounded-2xl p-2.5 border border-slate-200/80 flex items-center gap-3 shadow-2xs cursor-pointer"
+            >
+              <img :src="getPosterImage(poster)" :alt="poster.title" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-slate-100" />
+              <div class="min-w-0 flex-1">
+                <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full" :class="poster.type === 'event' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'">
+                  {{ poster.type === 'event' ? '🎉 Evento' : '⭐ Destacado' }}
+                </span>
+                <h4 class="font-extrabold text-xs text-emerald-950 truncate mt-1">{{ poster.title }}</h4>
+                <p class="text-[11px] text-slate-500 line-clamp-1">{{ poster.description }}</p>
+              </div>
+            </div>
+          </template>
+
+          <template v-else>
+            <div
+              v-for="place in (explorerTab === 'benefits' ? partnerPlacesWithOffers : explorerPlacesList)"
+              :key="'mob-exp-' + place.place_id"
+              @click="setMobileExplorer(false); selectExplorerPlace(place)"
+              class="bg-white rounded-2xl p-2.5 border border-slate-200/80 flex items-center gap-3 shadow-2xs cursor-pointer"
+            >
+              <div class="relative shrink-0 w-16 h-16 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
+                <img :src="place.image_url || '/logo.png'" :alt="place.name" class="w-full h-full object-cover" />
+                <span v-if="place.is_partner || place.offer_title" class="absolute top-0.5 left-0.5 bg-emerald-950/90 text-amber-300 text-[8px] font-black px-1 rounded">★</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1">
+                  <h4 class="font-extrabold text-xs text-emerald-950 truncate">{{ place.name }}</h4>
+                  <span v-if="getDistanceFromUser(place)" class="text-[10px] font-extrabold text-emerald-800 tabular-metrics shrink-0">{{ getDistanceFromUser(place) }}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 truncate">{{ place.category }} {{ place.specialty ? `· ${place.specialty}` : '' }}</div>
+                <div v-if="place.offer_title" class="text-[10px] font-extrabold text-amber-800 truncate mt-0.5">🎁 {{ place.offer_title }}</div>
+              </div>
+              <button
+                @click.stop="setMobileExplorer(false); openDirections(place)"
+                type="button"
+                class="shrink-0 bg-emerald-50 text-emerald-900 px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold cursor-pointer"
+              >
+                🧭
+              </button>
+            </div>
+          </template>
+        </div>
+      </div>
+    </transition>
+
+    <!-- ===================================================================== -->
+    <!-- CONTROLES FLOTANTES DE GEOLOCALIZACIÓN GPS (INFERIOR DERECHA)         -->
+    <!-- ===================================================================== -->
     <div
       style="margin-bottom: env(safe-area-inset-bottom, 0px);"
       :class="[
-        'fixed right-3.5 sm:right-4 md:right-6 z-[1005] flex flex-col items-end gap-2 pointer-events-auto transition-all duration-300',
-        route.path === '/rutas' || posters.length === 0
-          ? 'bottom-20 sm:bottom-8'
-          : isSliderCompact
-            ? 'bottom-40 md:bottom-36'
-            : 'bottom-56 md:bottom-64'
+        'fixed right-3.5 md:right-6 z-[1009] flex flex-col items-end gap-2 pointer-events-auto transition-all duration-300',
+        route.path === '/rutas'
+          ? 'bottom-[74px] md:bottom-8'
+          : isMobileExplorerOpen
+            ? 'hidden md:flex md:bottom-8'
+            : 'bottom-[74px] md:bottom-8'
       ]"
     >
-      <!-- Botón rápido para volver a Zapatoca si el usuario está fuera del municipio -->
       <button
         v-if="isTrackingLocation && isUserOutsideZapatoca"
         @click="centerOnZapatoca"
@@ -360,7 +732,6 @@
         <span>📍 Volver a Zapatoca</span>
       </button>
 
-      <!-- Botón para desactivar GPS cuando está activo -->
       <button
         v-if="isTrackingLocation"
         @click="stopUserLocation"
@@ -372,7 +743,6 @@
         <span>GPS Activo · Salir</span>
       </button>
 
-      <!-- Botón Principal Mi Ubicación -->
       <button
         @click="toggleUserLocation"
         type="button"
@@ -394,86 +764,15 @@
       </button>
     </div>
 
-    <!-- Aviso Flotante de Geolocalización / Compartir -->
+    <!-- Aviso Flotante de Geolocalización / Notificaciones -->
     <transition name="slide-fade">
       <div
         v-if="locationNotice"
-        class="fixed bottom-32 sm:bottom-24 right-16 sm:right-20 z-[1006] max-w-[260px] sm:max-w-xs bg-white/95 backdrop-blur-md border border-emerald-200 shadow-xl rounded-2xl px-4 py-3 text-xs text-emerald-950 flex items-start gap-2.5 pointer-events-auto"
+        class="fixed bottom-32 md:bottom-24 right-4 md:right-20 z-[1016] max-w-[270px] sm:max-w-xs bg-white/96 backdrop-blur-md border border-emerald-200 shadow-xl rounded-2xl px-4 py-3 text-xs text-emerald-950 flex items-start gap-2.5 pointer-events-auto"
       >
         <span class="text-base leading-none mt-0.5">📡</span>
         <div class="flex-1 font-semibold leading-snug">{{ locationNotice }}</div>
         <button @click="locationNotice = null" class="text-slate-400 hover:text-slate-600 font-bold cursor-pointer">✕</button>
-      </div>
-    </transition>
-
-    <!-- Slider Flotante de Publicidad (Posters) -->
-    <transition name="slide-up">
-      <div v-show="route.path !== '/rutas' && (loading || error || posters.length > 0)" style="padding-bottom: max(1rem, env(safe-area-inset-bottom, 1rem));" class="absolute bottom-0 left-0 w-full z-[1000] pointer-events-none pb-4 md:pb-6">
-      
-        <!-- Gradiente suave inferior -->
-        <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/75 via-emerald-950/25 to-transparent -z-10 pointer-events-none h-52 bottom-0 top-auto"></div>
-        
-        <div class="w-full pointer-events-auto">
-          <div v-if="loading" class="flex justify-center py-8">
-            <div class="w-10 h-10 border-4 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
-          </div>
-
-          <div v-else-if="error" class="p-4 mx-4 bg-rose-50 rounded-xl text-center">
-            <p class="text-rose-600 font-bold">{{ error }}</p>
-          </div>
-
-          <div v-else-if="posters.length > 0" class="relative w-full flex flex-col items-center justify-end pointer-events-none">
-            <!-- Contenedor del Slider -->
-            <div class="relative w-full overflow-hidden py-3.5 pointer-events-auto" @mouseenter="isHoveringSlider = true" @mouseleave="isHoveringSlider = false">
-            
-              <!-- Botón Alternar Vista Centrado -->
-              <div class="absolute top-0 left-1/2 transform -translate-x-1/2 z-30">
-                <button @click="isSliderCompact = !isSliderCompact" type="button" class="bg-emerald-950/85 backdrop-blur-md text-white py-1.5 px-4 rounded-full hover:bg-emerald-950 transition-colors shadow-lg border border-white/15 flex items-center gap-2 text-xs font-bold cursor-pointer" title="Cambiar tamaño de la cartelera">
-                  <span class="text-amber-400">✨</span>
-                  <span>{{ isSliderCompact ? 'Explorar Destacados' : 'Compactar Cartelera' }}</span>
-                  <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path v-if="isSliderCompact" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"></path>
-                    <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
-                  </svg>
-                </button>
-              </div>
-
-              <!-- Marquee Container -->
-              <div class="flex mt-3.5 overflow-hidden">
-                <div class="marquee-content flex" :class="{ 'paused': isHoveringSlider || isMapMoving }">
-                  <!-- Mitad 1 -->
-                  <div class="flex gap-5 pr-5 shrink-0">
-                    <div v-for="(poster, idx) in repeatedPosters" :key="'m1-'+idx+'-'+poster.id" @click="selectedPoster = poster; selectedPlace = null" 
-                         class="shrink-0 aspect-video bg-white rounded-2xl overflow-hidden shadow-xl hover:shadow-amber-400/25 transition-all duration-300 border border-white/60 cursor-pointer group hover:-translate-y-1.5 relative"
-                         :class="isSliderCompact ? 'w-40 md:w-52' : 'w-68 md:w-[380px]'">
-                      <img :src="getPosterImage(poster)" :alt="poster.title" class="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-105" />
-                      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-2.5 sm:p-3 flex items-end justify-between gap-2">
-                        <p class="text-white font-bold text-xs md:text-sm truncate drop-shadow-xs">{{ poster.title }}</p>
-                        <span v-if="!isSliderCompact" class="shrink-0 text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full" :class="poster.type === 'event' ? 'bg-amber-400 text-emerald-950' : 'bg-white/90 text-emerald-950'">
-                          {{ poster.type === 'event' ? 'Evento' : 'Destacado' }}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <!-- Mitad 2 (Idéntica para loop infinito perfecto al -50%) -->
-                  <div class="flex gap-5 pr-5 shrink-0">
-                    <div v-for="(poster, idx) in repeatedPosters" :key="'m2-'+idx+'-'+poster.id" @click="selectedPoster = poster; selectedPlace = null" 
-                         class="shrink-0 aspect-video bg-white rounded-2xl overflow-hidden shadow-xl hover:shadow-amber-400/25 transition-all duration-300 border border-white/60 cursor-pointer group hover:-translate-y-1.5 relative"
-                         :class="isSliderCompact ? 'w-40 md:w-52' : 'w-68 md:w-[380px]'">
-                      <img :src="getPosterImage(poster)" :alt="poster.title" class="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-105" />
-                      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-2.5 sm:p-3 flex items-end justify-between gap-2">
-                        <p class="text-white font-bold text-xs md:text-sm truncate drop-shadow-xs">{{ poster.title }}</p>
-                        <span v-if="!isSliderCompact" class="shrink-0 text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full" :class="poster.type === 'event' ? 'bg-amber-400 text-emerald-950' : 'bg-white/90 text-emerald-950'">
-                          {{ poster.type === 'event' ? 'Evento' : 'Destacado' }}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </transition>
 
@@ -981,8 +1280,11 @@ const error = ref(null)
 const selectedPlace = ref(null)
 const selectedPoster = ref(null)
 const route = useRoute()
-const isHoveringSlider = ref(false)
-const isSliderCompact = ref(typeof window !== 'undefined' && window.innerWidth < 768)
+const isDesktopExplorerOpen = ref(true)
+const isMobileExplorerOpen = ref(false)
+const isMobileSheetTall = ref(false)
+const explorerTab = ref('all')
+const placeMarkersById = new Map()
 const searchQuery = ref('')
 const isSearchFocused = ref(false)
 const showCategoryChips = ref(true)
@@ -1690,14 +1992,33 @@ const clearFilters = () => {
   syncMarkersVisibility()
 }
 
-watch(() => route.path, (newPath, oldPath) => {
+const setMobileExplorer = (open) => {
+  isMobileExplorerOpen.value = Boolean(open)
+  if (!open) {
+    isMobileSheetTall.value = false
+  }
+  window.dispatchEvent(
+    new CustomEvent('mobile-explorer-changed', { detail: { open: isMobileExplorerOpen.value } })
+  )
+}
+
+const handleMobileExplorerSetEvent = (e) => {
+  setMobileExplorer(Boolean(e?.detail?.open))
+}
+
+const toggleDesktopExplorer = () => {
+  isDesktopExplorerOpen.value = !isDesktopExplorerOpen.value
+  setTimeout(() => {
+    if (map) map.invalidateSize()
+  }, 320)
+}
+
+watch(() => route.path, (newPath) => {
   if (newPath !== '/') {
     closePlaceDrawer()
     selectedPoster.value = null
     isSearchFocused.value = false
-  }
-  if (oldPath === '/rutas' && newPath !== '/rutas') {
-    isSliderCompact.value = true
+    setMobileExplorer(false)
   }
 })
 
@@ -1739,9 +2060,57 @@ const filterPlacePredicates = (p) => {
   return matchesCategory && matchesBenefits && matchesSavedPlan && matchesCuratedPlan && matchesQuery
 }
 
-const filteredPlacesCount = computed(() => {
-  return places.value.filter(filterPlacePredicates).length
+const explorerPlacesList = computed(() => {
+  const filtered = places.value.filter(filterPlacePredicates)
+  return [...filtered].sort((a, b) => {
+    if (userCoords.value && a.location?.lat && b.location?.lat) {
+      const distA = calculateDistanceMeters(
+        userCoords.value.lat,
+        userCoords.value.lng,
+        Number(a.location.lat),
+        Number(a.location.lng)
+      )
+      const distB = calculateDistanceMeters(
+        userCoords.value.lat,
+        userCoords.value.lng,
+        Number(b.location.lat),
+        Number(b.location.lng)
+      )
+      return distA - distB
+    }
+    const partnerDiff = Number(Boolean(b.is_partner || b.offer_title)) - Number(Boolean(a.is_partner || a.offer_title))
+    if (partnerDiff !== 0) return partnerDiff
+    return Number(b.rating || 0) - Number(a.rating || 0)
+  })
 })
+
+const filteredPlacesCount = computed(() => {
+  return explorerPlacesList.value.length
+})
+
+const previewPlaceOnMap = (place) => {
+  if (!map || !place?.place_id) return
+  const marker = placeMarkersById.get(String(place.place_id))
+  if (marker && map.hasLayer(markersLayer)) {
+    marker.openPopup()
+  }
+}
+
+const selectExplorerPlace = (place) => {
+  if (!place) return
+  openPlaceDrawer(place)
+  focusPlace(place)
+}
+
+const trackRouteMetric = (routeId, metric = 'view') => {
+  const numericId = Number(routeId)
+  if (!Number.isInteger(numericId) || numericId <= 0) return
+  fetch(`/api/routes/${numericId}/track`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ metric })
+  }).catch(() => {})
+}
 
 const hasActiveFilter = computed(() => {
   return (
@@ -1867,6 +2236,7 @@ const updateMarkers = () => {
   if (markersLayer) {
     markersLayer.clearLayers()
   }
+  placeMarkersById.clear()
 
   const filteredPlaces = places.value.filter(filterPlacePredicates)
   renderPlanCircuitLine(filteredPlaces)
@@ -1879,6 +2249,8 @@ const updateMarkers = () => {
         icon: createMinimalDot(markerColor, isPartner),
         zIndexOffset: isPartner ? 300 : 0
       }).addTo(markersLayer)
+
+      placeMarkersById.set(String(place.place_id), marker)
 
       const safePlaceId = escapeHtml(place.place_id)
       const safeImageUrl = escapeHtml(place.image_url || '/logo.png')
@@ -2370,6 +2742,7 @@ onMounted(async () => {
   window.addEventListener('poster-locate-on-map', handlePosterLocateOnMap)
   window.addEventListener('open-passport-modal', handleOpenPassportEvent)
   window.addEventListener('open-partner-apply-modal', handleOpenPartnerApplyEvent)
+  window.addEventListener('mobile-explorer-set', handleMobileExplorerSetEvent)
   window.addEventListener('focus', refreshMapData)
   realtimeSyncInterval = setInterval(refreshMapData, 8000)
 })
@@ -2434,12 +2807,24 @@ const computeNearbyPlacesForRoute = (coords) => {
   routeNearbyPlaces.value = matches.slice(0, 6)
 }
 
+const getRouteMapPadding = () => {
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
+  if (isMobile) {
+    return {
+      paddingTopLeft: [24, 150],
+      paddingBottomRight: [24, 95]
+    }
+  }
+  return {
+    paddingTopLeft: [isDesktopExplorerOpen.value ? 440 : 60, 95],
+    paddingBottomRight: [60, 60]
+  }
+}
+
 const centerActiveRoute = () => {
   if (map && activeRouteBounds) {
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
     map.fitBounds(activeRouteBounds, {
-      paddingTopLeft: isMobile ? [24, 150] : [60, 120],
-      paddingBottomRight: isMobile ? [24, 80] : [60, 80],
+      ...getRouteMapPadding(),
       duration: 1.0
     })
   }
@@ -2447,6 +2832,9 @@ const centerActiveRoute = () => {
 
 const openActiveRouteStart = () => {
   if (!map || !activeRouteBanner.value?.startCoord) return
+  if (activeRouteBanner.value.id) {
+    trackRouteMetric(activeRouteBanner.value.id, 'start')
+  }
   const [lng, lat] = activeRouteBanner.value.startCoord
   drawWalkingGuideTo(lat, lng, `Inicio: ${activeRouteBanner.value.name || 'Sendero'}`)
   if (startEndpointMarker) {
@@ -2460,6 +2848,10 @@ const handleRouteFocusStart = (e) => {
   const ruta = e.detail
   if (!ruta) return
   handleRouteSelected({ detail: ruta })
+  const targetId = ruta.id || ruta.route_id
+  if (targetId) {
+    trackRouteMetric(targetId, 'start')
+  }
   if (map && Array.isArray(ruta.startCoord) && ruta.startCoord.length >= 2) {
     const [lng, lat] = ruta.startCoord
     drawWalkingGuideTo(lat, lng, `Inicio: ${ruta.name || 'Sendero'}`)
@@ -2506,12 +2898,18 @@ const handleRouteSelected = (e) => {
   }))
 
   showRouteStops.value = false
+  setMobileExplorer(false)
   if (typeof window !== 'undefined' && window.innerWidth < 768) {
     showCategoryChips.value = false
   }
 
+  const resolvedRouteId = props.id || selectedRoute.id || selectedRoute.route_id
+  if (resolvedRouteId) {
+    trackRouteMetric(resolvedRouteId, 'view')
+  }
+
   activeRouteBanner.value = {
-    id: props.id,
+    id: resolvedRouteId,
     name: props.name || selectedRoute.name,
     difficulty: props.difficulty || selectedRoute.difficulty || 'Fácil',
     color: props.color || selectedRoute.color || '#eab308',
@@ -2528,10 +2926,8 @@ const handleRouteSelected = (e) => {
   if (coords.length >= 2) {
     const latLngs = coords.map(([lng, lat]) => [lat, lng])
     activeRouteBounds = L.latLngBounds(latLngs)
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
     map.fitBounds(activeRouteBounds, {
-      paddingTopLeft: isMobile ? [24, 150] : [60, 120],
-      paddingBottomRight: isMobile ? [24, 80] : [60, 80],
+      ...getRouteMapPadding(),
       duration: 1.2
     })
   }
@@ -2556,6 +2952,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('poster-locate-on-map', handlePosterLocateOnMap)
   window.removeEventListener('open-passport-modal', handleOpenPassportEvent)
   window.removeEventListener('open-partner-apply-modal', handleOpenPartnerApplyEvent)
+  window.removeEventListener('mobile-explorer-set', handleMobileExplorerSetEvent)
   window.removeEventListener('focus', refreshMapData)
   delete window.openPlaceSidebar
   clearRouteEndpoints()
@@ -2639,7 +3036,7 @@ onBeforeUnmount(() => {
 :deep(.custom-minimal-popup .leaflet-popup-content-wrapper) {
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(8px);
-  border-radius: 50px; /* Forma de píldora */
+  border-radius: 50px;
   padding: 4px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
@@ -2648,15 +3045,13 @@ onBeforeUnmount(() => {
   width: auto !important;
 }
 :deep(.custom-minimal-popup .leaflet-popup-tip-container) {
-  display: none; /* Ocultar el triangulito para un diseño más limpio flotante */
+  display: none;
 }
 
-/* Cambiar el fondo gris/blanco por defecto de Leaflet a oscuro para que no destelle al moverse rápido */
 :deep(.leaflet-container) {
-  background: #1c211a !important; /* Color tierra/bosque muy oscuro */
+  background: #1c211a !important;
 }
 
-/* Forzar repintado de la capa SVG entera en Leaflet y marcadores (Evita borrosidad en PC al hacer zoom) */
 :deep(.leaflet-overlay-pane svg),
 :deep(.minimal-marker svg) {
   will-change: transform;
@@ -2665,17 +3060,14 @@ onBeforeUnmount(() => {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Estilos para que los nombres de las calles parezcan dibujados en el mapa */
 :deep(.street-svg-text) {
   fill: #ffffff;
   font-weight: 800;
-  font-size: 10px; /* Tamaño base para celulares */
+  font-size: 10px;
   stroke: #000000;
   stroke-width: 1.5px;
   paint-order: stroke fill;
   font-family: sans-serif;
-  
-  /* Optimizaciones para forzar nitidez (Fix para PC/Chrome donde se queda borroso hasta hacer clic) */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -2683,7 +3075,6 @@ onBeforeUnmount(() => {
   will-change: transform;
 }
 
-/* En PC (pantallas más grandes), agrandar el texto para que se lea mejor */
 @media (min-width: 768px) {
   :deep(.street-svg-text) {
     font-size: 14px;
@@ -2691,14 +3082,10 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Ocultar las letras cuando el zoom es lejano */
 :deep(.map-zoomed-out .street-svg-text) {
   display: none !important;
 }
 
-/* Eliminado efecto neón y estilos de texto de ruta */
-
-/* Transición para el Panel Lateral - Optimizada para GPU */
 .slide-fade-enter-active,
 .slide-fade-leave-active {
   transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -2709,10 +3096,9 @@ onBeforeUnmount(() => {
   transform: translateX(100%);
 }
 
-/* Transición Desplazamiento Inferior (Para Slider y Rutas) */
 .slide-up-enter-active,
 .slide-up-leave-active {
-  transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s;
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.35s;
   will-change: transform, opacity;
 }
 .slide-up-enter-from,
@@ -2721,29 +3107,13 @@ onBeforeUnmount(() => {
   opacity: 0;
 }
 
-/* Ajuste de controles de zoom de Leaflet (ocultos en móvil donde se usa pinch-to-zoom) */
 :deep(.leaflet-top.leaflet-right) {
-  margin-top: 100px; /* Para que quede debajo del Navbar en Desktop */
+  margin-top: 80px;
   margin-right: 20px;
 }
 @media (max-width: 767px) {
   :deep(.leaflet-control-zoom) {
     display: none !important;
   }
-}
-
-/* Animación Infinita para Carteles (Marquee) */
-@keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.marquee-content {
-  animation: marquee 35s linear infinite;
-  width: max-content;
-}
-
-.marquee-content.paused {
-  animation-play-state: paused;
 }
 </style>

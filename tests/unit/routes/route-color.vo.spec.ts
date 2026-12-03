@@ -34,6 +34,8 @@ describe('RouteColorVO & RouteEntity', () => {
         difficulty: 'Media',
         color: '#10b981',
         coordinates: geometry,
+        viewsCount: 18,
+        startsCount: 6,
       });
 
       const feature = entity.toGeoJsonFeature();
@@ -52,6 +54,8 @@ describe('RouteColorVO & RouteEntity', () => {
           color: '#10b981',
           segments: expect.any(Array),
           difficulty_breakdown: expect.any(Array),
+          views_count: 18,
+          starts_count: 6,
         })
       );
     });

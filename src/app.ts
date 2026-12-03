@@ -51,7 +51,14 @@ app.use(
     maxAge: '1d',
     etag: true,
     setHeaders: (res, filePath) => {
-      if (filePath.endsWith('.html')) {
+      if (
+        filePath.endsWith('.html') ||
+        filePath.endsWith('sw.js') ||
+        filePath.endsWith('.webmanifest')
+      ) {
+        if (filePath.endsWith('.webmanifest')) {
+          res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+        }
         res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
         res.setHeader('Pragma', 'no-cache');
         res.setHeader('Expires', '0');
