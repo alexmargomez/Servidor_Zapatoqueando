@@ -63,6 +63,7 @@
               <th class="p-4 font-extrabold text-center">Distancia (Auto)</th>
               <th class="p-4 font-extrabold text-center">Tiempo Est.</th>
               <th class="p-4 font-extrabold text-center">Dificultad</th>
+              <th class="p-4 font-extrabold text-center">Tráfico Turistas</th>
               <th class="p-4 font-extrabold text-right">Acciones</th>
             </tr>
           </thead>
@@ -93,6 +94,12 @@
                 <span class="px-2.5 py-1 rounded-full text-xs font-extrabold border" :class="getDifficultyBadgeClass(route.difficulty)">
                   {{ route.difficulty }}
                 </span>
+              </td>
+              <td class="p-4 text-center tabular-metrics">
+                <div class="inline-flex items-center gap-1.5 text-xs font-bold">
+                  <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700" title="Exploraciones en mapa">👁️ {{ route.views_count || 0 }}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900" title="Inicios de ruta">🟢 {{ route.starts_count || 0 }}</span>
+                </div>
               </td>
               <td class="p-4 text-right space-x-2 whitespace-nowrap">
                 <button @click="openModal(route)" type="button" class="text-emerald-800 hover:text-emerald-950 font-bold text-xs px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors cursor-pointer">Editar</button>
@@ -125,6 +132,9 @@
               </div>
               <div class="flex items-center gap-1 px-2.5 py-0.5 rounded-full border" :class="getDifficultyBadgeClass(route.difficulty)">
                 <span>{{ route.difficulty }}</span>
+              </div>
+              <div class="flex items-center gap-1 text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full">
+                <span>👁️ {{ route.views_count || 0 }} · 🟢 {{ route.starts_count || 0 }}</span>
               </div>
             </div>
           </div>

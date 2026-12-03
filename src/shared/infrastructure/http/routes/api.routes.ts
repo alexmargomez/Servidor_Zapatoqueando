@@ -5,6 +5,7 @@ import { placeRouter } from '../../../../modules/places/infrastructure/routes/pl
 import { routeRouter } from '../../../../modules/routes/infrastructure/routes/route.routes';
 import { streetRouter } from '../../../../modules/streets/infrastructure/routes/street.routes';
 import { uploadRouter } from '../../../../modules/uploads/infrastructure/routes/upload.routes';
+import { dashboardRouter } from '../../../../modules/dashboard/infrastructure/routes/dashboard.routes';
 
 export const apiRouter = Router();
 
@@ -14,3 +15,4 @@ apiRouter.use('/places', placeRouter);
 apiRouter.use('/routes', routeRouter);
 apiRouter.use('/streets', streetRouter);
 apiRouter.use('/upload', uploadRouter);
+apiRouter.use('/dashboard', dashboardRouter);

@@ -15,15 +15,15 @@
 
       <nav class="flex-1 p-4 space-y-1.5">
         <router-link 
-          to="/admin/posters" 
+          to="/admin/dashboard" 
           @click="isSidebarOpen = false"
           class="flex items-center gap-3 px-4 py-3 rounded-xl text-emerald-100/85 hover:bg-emerald-900 hover:text-white transition-all text-sm font-medium"
           active-class="bg-emerald-900 font-extrabold text-white border-l-4 border-amber-400 shadow-xs"
         >
-          <span>🖼️</span>
-          <span>Publicidades y Eventos</span>
+          <span>📊</span>
+          <span>Dashboard Ejecutivo</span>
         </router-link>
-        
+
         <router-link 
           to="/admin/places" 
           @click="isSidebarOpen = false"
@@ -31,7 +31,7 @@
           active-class="bg-emerald-900 font-extrabold text-white border-l-4 border-amber-400 shadow-xs"
         >
           <span>📍</span>
-          <span>Directorio de Lugares</span>
+          <span>Directorio y Aliados B2B</span>
         </router-link>
         
         <router-link 
@@ -42,6 +42,16 @@
         >
           <span>🥾</span>
           <span>Senderos y Rutas</span>
+        </router-link>
+
+        <router-link 
+          to="/admin/posters" 
+          @click="isSidebarOpen = false"
+          class="flex items-center gap-3 px-4 py-3 rounded-xl text-emerald-100/85 hover:bg-emerald-900 hover:text-white transition-all text-sm font-medium"
+          active-class="bg-emerald-900 font-extrabold text-white border-l-4 border-amber-400 shadow-xs"
+        >
+          <span>🖼️</span>
+          <span>Agenda y Destacados</span>
         </router-link>
       </nav>
 
@@ -66,18 +76,18 @@
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
           </button>
           <div>
-            <h2 class="text-base md:text-xl font-extrabold text-emerald-950 capitalize truncate">
+            <h2 class="text-base md:text-xl font-extrabold text-emerald-950 truncate">
               {{ currentRouteName }}
             </h2>
             <p class="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span>Sincronización en tiempo real activa con el mapa público</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>Centro de Mando · Sincronización en tiempo real con la plataforma</span>
             </p>
           </div>
         </div>
         <router-link to="/" class="text-xs md:text-sm font-extrabold text-emerald-950 hover:bg-amber-300 bg-amber-400 px-4 py-2 rounded-xl whitespace-nowrap ml-2 shadow-xs transition-colors flex items-center gap-1.5">
           <span>🗺️</span>
-          <span>Ver Mapa Público</span>
+          <span>Abrir Plataforma</span>
         </router-link>
       </header>
       
@@ -100,10 +110,11 @@ const isSidebarOpen = ref(false)
 
 const currentRouteName = computed(() => {
   const path = route.path
-  if (path.includes('posters')) return 'Gestión de Publicidades'
-  if (path.includes('places')) return 'Gestión de Lugares'
-  if (path.includes('routes')) return 'Gestión de Rutas'
-  return 'Panel de Control'
+  if (path.includes('dashboard')) return 'Dashboard Ejecutivo B2B2C'
+  if (path.includes('posters')) return 'Agenda Cultural y Destacados'
+  if (path.includes('places')) return 'Directorio y Comercios Aliados (B2B)'
+  if (path.includes('routes')) return 'Gestión de Senderos y Rutas'
+  return 'Centro de Mando'
 })
 
 const logout = () => {

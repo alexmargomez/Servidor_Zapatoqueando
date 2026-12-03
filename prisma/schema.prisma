@@ -56,13 +56,15 @@ model Place {
 }
 
 model Route {
-  id          Int     @id @default(autoincrement())
-  name        String  @db.VarChar(100)
-  description String? @db.Text
-  duration    String? @db.VarChar(50)
-  difficulty  String? @db.VarChar(20)
-  color       String? @default("#eab308") @db.VarChar(7)
-  coordinates Json
+  id           Int     @id @default(autoincrement())
+  name         String  @db.VarChar(100)
+  description  String? @db.Text
+  duration     String? @db.VarChar(50)
+  difficulty   String? @db.VarChar(20)
+  color        String? @default("#eab308") @db.VarChar(7)
+  coordinates  Json
+  views_count  Int?    @default(0) @map("views_count")
+  starts_count Int?    @default(0) @map("starts_count")
 
   @@map("routes")
 }

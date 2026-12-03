@@ -1,0 +1,50 @@
+{
+  "name": "Zapatoqueando · Plataforma Oficial de Zapatoca",
+  "short_name": "Zapatoqueando",
+  "description": "Plataforma oficial de turismo, senderos ecológicos, pasaporte de beneficios y comercios aliados de Zapatoca, Santander.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#022c22",
+  "theme_color": "#022c22",
+  "lang": "es-CO",
+  "categories": ["travel", "navigation", "lifestyle"],
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Explorar Mapa",
+      "short_name": "Mapa",
+      "description": "Abrir mapa interactivo y comercios aliados",
+      "url": "/?source=pwa-map",
+      "icons": [{ "src": "/logo.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Senderos Ecológicos",
+      "short_name": "Senderos",
+      "description": "Ver rutas y senderos por tramos de dificultad",
+      "url": "/rutas",
+      "icons": [{ "src": "/logo.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Agenda Cultural",
+      "short_name": "Agenda",
+      "description": "Eventos y destacados en Zapatoca",
+      "url": "/eventos",
+      "icons": [{ "src": "/logo.png", "sizes": "192x192" }]
+    }
+  ]
+}

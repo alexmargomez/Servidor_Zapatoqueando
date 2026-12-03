@@ -17,12 +17,14 @@ const routeController = new RouteController(
   getRoutesUseCase,
   createRouteUseCase,
   updateRouteUseCase,
-  deleteRouteUseCase
+  deleteRouteUseCase,
+  routeRepository
 );
 
 export const routeRouter = Router();
 
 routeRouter.get('/', routeController.getRoutes);
+routeRouter.post('/:id/track', routeController.trackRoute);
 routeRouter.post('/', verifyToken, routeController.createRoute);
 routeRouter.put('/:id', verifyToken, routeController.updateRoute);
 routeRouter.delete('/:id', verifyToken, routeController.deleteRoute);

@@ -103,6 +103,12 @@ export async function runMigrations(): Promise<void> {
     `);
 
     await prisma.$executeRawUnsafe(`
+      ALTER TABLE routes
+      ADD COLUMN IF NOT EXISTS views_count INTEGER DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS starts_count INTEGER DEFAULT 0;
+    `);
+
+    await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS streets (
         id SERIAL PRIMARY KEY,
         name VARCHAR(255),

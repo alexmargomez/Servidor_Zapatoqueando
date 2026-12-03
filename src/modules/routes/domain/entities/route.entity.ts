@@ -53,6 +53,8 @@ export interface RouteProps {
   difficulty: string | null;
   color: string;
   coordinates: unknown;
+  viewsCount?: number | null;
+  startsCount?: number | null;
 }
 
 export class RouteEntity {
@@ -63,6 +65,8 @@ export class RouteEntity {
   public readonly difficulty: string | null;
   public readonly color: string;
   public readonly coordinates: unknown;
+  public readonly viewsCount: number;
+  public readonly startsCount: number;
   private cachedDistanceKm?: number;
   private cachedSegments?: NormalizedRouteSegment[];
 
@@ -72,6 +76,8 @@ export class RouteEntity {
     this.description = props.description;
     this.duration = props.duration;
     this.coordinates = props.coordinates || { type: 'LineString', coordinates: [] };
+    this.viewsCount = Number(props.viewsCount ?? 0);
+    this.startsCount = Number(props.startsCount ?? 0);
 
     const hasExplicitSegments = this.hasStoredSegments();
     if (hasExplicitSegments) {
@@ -288,6 +294,8 @@ export class RouteEntity {
         color: this.color,
         segments,
         difficulty_breakdown: breakdown,
+        views_count: this.viewsCount,
+        starts_count: this.startsCount,
       },
     };
   }
@@ -305,6 +313,8 @@ export class RouteEntity {
       coordinates: this.coordinates,
       segments: this.getNormalizedSegments(),
       difficulty_breakdown: this.getDifficultyBreakdown(),
+      views_count: this.viewsCount,
+      starts_count: this.startsCount,
     };
   }
 }
