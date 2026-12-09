@@ -32,8 +32,13 @@ describe('PosterTypeVO & PosterEntity', () => {
         description: 'Evento cultural anual',
         imageurl: '/uploads/festival.jpg',
         image_url: '/uploads/festival.jpg',
+        media_type: 'image',
         type: 'event',
         order_index: 1,
+        event_date: null,
+        linked_place_id: null,
+        likes_count: 0,
+        views_count: 0,
       });
     });
   });

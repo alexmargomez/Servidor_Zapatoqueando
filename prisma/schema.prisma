@@ -18,13 +18,17 @@ model User {
 }
 
 model Poster {
-  id          Int     @id @default(autoincrement())
-  title       String  @db.VarChar(100)
-  description String? @db.Text
-  imageurl    String? @map("imageurl") @db.Text
-  image_url   String? @map("image_url") @db.Text
-  type        String? @default("event") @db.VarChar(50)
-  order_index Int?    @default(0) @map("order_index")
+  id              Int     @id @default(autoincrement())
+  title           String  @db.VarChar(100)
+  description     String? @db.Text
+  imageurl        String? @map("imageurl") @db.Text
+  image_url       String? @map("image_url") @db.Text
+  type            String? @default("event") @db.VarChar(50)
+  order_index     Int?    @default(0) @map("order_index")
+  event_date      String? @map("event_date") @db.VarChar(120)
+  linked_place_id Int?    @map("linked_place_id")
+  likes_count     Int?    @default(0) @map("likes_count")
+  views_count     Int?    @default(0) @map("views_count")
 
   @@map("posters")
 }
