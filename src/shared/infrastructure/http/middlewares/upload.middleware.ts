@@ -9,7 +9,7 @@ if (!fs.existsSync(uploadDir)) {
 }
 
 /**
- * Lista blanca estricta de formatos de imagen rasterizados seguros.
+ * Lista blanca estricta de formatos multimedia seguros (imágenes rasterizadas y clips de video).
  * Bloquea explícitamente image/svg+xml (Stored XSS) y extensiones ejecutables (.html, .js, .php).
  */
 export const SAFE_IMAGE_MIME_EXTENSIONS: Readonly<Record<string, string>> = {
@@ -18,6 +18,8 @@ export const SAFE_IMAGE_MIME_EXTENSIONS: Readonly<Record<string, string>> = {
   'image/png': '.png',
   'image/webp': '.webp',
   'image/gif': '.gif',
+  'video/mp4': '.mp4',
+  'video/webm': '.webm',
 };
 
 const storage = multer.diskStorage({
@@ -38,7 +40,7 @@ const fileFilter: multer.Options['fileFilter'] = (_req, file, cb) => {
   } else {
     cb(
       new InvalidUploadException(
-        'Formato de imagen no permitido. Solo se aceptan JPEG, PNG, WEBP o GIF.'
+        'Formato multimedia no permitido. Solo se aceptan imágenes (JPEG, PNG, WEBP, GIF) o videos cortos (MP4, WEBM).'
       )
     );
   }
@@ -47,7 +49,7 @@ const fileFilter: multer.Options['fileFilter'] = (_req, file, cb) => {
 export const uploadImageMiddleware = multer({
   storage,
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB
+    fileSize: 35 * 1024 * 1024,
   },
   fileFilter,
 });

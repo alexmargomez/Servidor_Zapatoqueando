@@ -17,12 +17,14 @@ const posterController = new PosterController(
   getPostersUseCase,
   createPosterUseCase,
   updatePosterUseCase,
-  deletePosterUseCase
+  deletePosterUseCase,
+  posterRepository
 );
 
 export const posterRouter = Router();
 
 posterRouter.get('/', posterController.getPosters);
+posterRouter.post('/:id/track', posterController.trackPoster);
 posterRouter.post('/', verifyToken, posterController.createPoster);
 posterRouter.put('/:id', verifyToken, posterController.updatePoster);
 posterRouter.delete('/:id', verifyToken, posterController.deletePoster);

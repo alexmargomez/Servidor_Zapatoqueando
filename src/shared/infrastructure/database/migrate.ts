@@ -43,7 +43,11 @@ export async function runMigrations(): Promise<void> {
       ADD COLUMN IF NOT EXISTS imageurl TEXT,
       ADD COLUMN IF NOT EXISTS image_url TEXT,
       ADD COLUMN IF NOT EXISTS type VARCHAR(50) DEFAULT 'event',
-      ADD COLUMN IF NOT EXISTS order_index INTEGER DEFAULT 0;
+      ADD COLUMN IF NOT EXISTS order_index INTEGER DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS event_date VARCHAR(120),
+      ADD COLUMN IF NOT EXISTS linked_place_id INTEGER,
+      ADD COLUMN IF NOT EXISTS likes_count INTEGER DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS views_count INTEGER DEFAULT 0;
     `);
 
     await prisma.$executeRawUnsafe(`

@@ -234,6 +234,20 @@
 
           <!-- Pestaña Agenda / Destacados -->
           <template v-else-if="explorerTab === 'highlights'">
+            <router-link
+              to="/eventos"
+              class="w-full bg-gradient-to-r from-emerald-950 to-emerald-800 text-white p-3 rounded-2xl flex items-center justify-between shadow-sm hover:shadow-md transition-all"
+            >
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-amber-400 text-emerald-950 flex items-center justify-center text-sm font-black">📱</span>
+                <div>
+                  <div class="text-xs font-extrabold">Abrir Modo Reels Vertical</div>
+                  <div class="text-[10px] text-emerald-200">Explorar eventos a pantalla completa</div>
+                </div>
+              </div>
+              <span class="text-amber-300 font-black text-sm">→</span>
+            </router-link>
+
             <div v-if="posters.length === 0" class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200/70">
               No hay eventos o campañas destacadas en este momento.
             </div>
@@ -243,10 +257,22 @@
               @click="selectedPoster = poster; selectedPlace = null"
               class="bg-white rounded-2xl overflow-hidden border border-slate-200/80 hover:border-amber-400 shadow-2xs hover:shadow-md transition-all cursor-pointer group"
             >
-              <div class="h-32 w-full relative overflow-hidden bg-slate-100">
-                <img :src="getPosterImage(poster)" :alt="poster.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="h-36 w-full relative overflow-hidden bg-slate-900">
+                <video
+                  v-if="isPosterVideo(poster)"
+                  :src="getPosterImage(poster)"
+                  muted
+                  loop
+                  playsinline
+                  preload="metadata"
+                  class="w-full h-full object-cover"
+                ></video>
+                <img v-else :src="getPosterImage(poster)" :alt="poster.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider shadow-xs" :class="poster.type === 'event' ? 'bg-amber-400 text-emerald-950' : 'bg-emerald-950 text-amber-300'">
                   {{ poster.type === 'event' ? '🎉 Evento Cultural' : '⭐ Destacado' }}
+                </span>
+                <span v-if="poster.event_date" class="absolute bottom-2 left-2.5 bg-black/70 backdrop-blur-xs text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  📅 {{ poster.event_date }}
                 </span>
               </div>
               <div class="p-3">
@@ -261,22 +287,30 @@
             <!-- Mini Tira de Destacados arriba cuando no hay filtro activo -->
             <div v-if="explorerTab === 'all' && !hasActiveFilter && posters.length > 0" class="pb-1">
               <div class="flex items-center justify-between mb-1.5 px-0.5">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">✨ En cartelera hoy</span>
-                <button @click="explorerTab = 'highlights'" type="button" class="text-[11px] font-bold text-emerald-800 hover:underline cursor-pointer">Ver todos →</button>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">✨ Reels & Agenda hoy</span>
+                <router-link to="/eventos" class="text-[11px] font-extrabold text-emerald-800 hover:underline">📱 Ver Reels →</router-link>
               </div>
               <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
-                <div
+                <router-link
                   v-for="poster in posters.slice(0, 5)"
                   :key="'mini-post-' + poster.id"
-                  @click="selectedPoster = poster; selectedPlace = null"
-                  class="shrink-0 w-44 h-24 rounded-2xl overflow-hidden relative cursor-pointer border border-slate-200 shadow-2xs group"
+                  to="/eventos"
+                  class="shrink-0 w-28 h-36 rounded-2xl overflow-hidden relative cursor-pointer border border-slate-200 shadow-2xs group bg-slate-900"
                 >
-                  <img :src="getPosterImage(poster)" :alt="poster.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent p-2 flex flex-col justify-end">
-                    <span class="text-[9px] font-extrabold text-amber-300 uppercase">{{ poster.type === 'event' ? 'Evento' : 'Destacado' }}</span>
-                    <p class="text-white font-bold text-xs truncate">{{ poster.title }}</p>
+                  <video
+                    v-if="isPosterVideo(poster)"
+                    :src="getPosterImage(poster)"
+                    muted
+                    playsinline
+                    preload="metadata"
+                    class="w-full h-full object-cover"
+                  ></video>
+                  <img v-else :src="getPosterImage(poster)" :alt="poster.title" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent p-2 flex flex-col justify-end">
+                    <span class="text-[8px] font-extrabold text-amber-300 uppercase">{{ poster.type === 'event' ? '🎉 Evento' : '⭐ Reel' }}</span>
+                    <p class="text-white font-bold text-[11px] leading-tight line-clamp-2">{{ poster.title }}</p>
                   </div>
-                </div>
+                </router-link>
               </div>
             </div>
 
@@ -660,19 +694,41 @@
         <!-- Contenido Scrollable de la Bandeja Móvil -->
         <div class="flex-1 overflow-y-auto p-3 space-y-2.5 hide-scrollbar">
           <template v-if="explorerTab === 'highlights'">
+            <router-link
+              to="/eventos"
+              @click="setMobileExplorer(false)"
+              class="w-full bg-gradient-to-r from-emerald-950 to-emerald-800 text-white p-3 rounded-2xl flex items-center justify-between shadow-xs"
+            >
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-xl bg-amber-400 text-emerald-950 flex items-center justify-center text-xs font-black">📱</span>
+                <span class="text-xs font-extrabold">Abrir Feed Estilo TikTok / Reels</span>
+              </div>
+              <span class="text-amber-300 font-black text-xs">→</span>
+            </router-link>
+
             <div
               v-for="poster in posters"
               :key="'mob-sheet-poster-' + poster.id"
               @click="setMobileExplorer(false); selectedPoster = poster; selectedPlace = null"
               class="bg-white rounded-2xl p-2.5 border border-slate-200/80 flex items-center gap-3 shadow-2xs cursor-pointer"
             >
-              <img :src="getPosterImage(poster)" :alt="poster.title" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-slate-100" />
+              <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-slate-900 relative">
+                <video
+                  v-if="isPosterVideo(poster)"
+                  :src="getPosterImage(poster)"
+                  muted
+                  playsinline
+                  preload="metadata"
+                  class="w-full h-full object-cover"
+                ></video>
+                <img v-else :src="getPosterImage(poster)" :alt="poster.title" class="w-full h-full object-cover" />
+              </div>
               <div class="min-w-0 flex-1">
                 <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full" :class="poster.type === 'event' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'">
                   {{ poster.type === 'event' ? '🎉 Evento' : '⭐ Destacado' }}
                 </span>
                 <h4 class="font-extrabold text-xs text-emerald-950 truncate mt-1">{{ poster.title }}</h4>
-                <p class="text-[11px] text-slate-500 line-clamp-1">{{ poster.description }}</p>
+                <p class="text-[11px] text-slate-500 line-clamp-1">{{ poster.event_date ? `📅 ${poster.event_date}` : poster.description }}</p>
               </div>
             </div>
           </template>
@@ -784,11 +840,20 @@
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
 
-        <!-- Imagen Destacada del Cartel (Altura controlada en móvil y web) -->
-        <div class="w-full h-44 sm:h-52 max-h-[28vh] relative shrink-0 overflow-hidden bg-slate-100 border-b border-slate-200">
-          <img :src="getPosterImage(selectedPoster)" :alt="selectedPoster.title" class="w-full h-full object-cover object-center" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
-          <span class="absolute bottom-3 left-4 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider shadow-sm" :class="selectedPoster.type === 'event' ? 'bg-amber-400 text-emerald-950' : 'bg-emerald-950 text-amber-300'">
+        <!-- Imagen o Video Destacado del Cartel -->
+        <div class="w-full h-52 sm:h-60 max-h-[34vh] relative shrink-0 overflow-hidden bg-slate-950 border-b border-slate-200">
+          <video
+            v-if="isPosterVideo(selectedPoster)"
+            :src="getPosterImage(selectedPoster)"
+            autoplay
+            loop
+            controls
+            playsinline
+            class="w-full h-full object-cover"
+          ></video>
+          <img v-else :src="getPosterImage(selectedPoster)" :alt="selectedPoster.title" class="w-full h-full object-cover object-center" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none"></div>
+          <span class="absolute bottom-3 left-4 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider shadow-sm pointer-events-none" :class="selectedPoster.type === 'event' ? 'bg-amber-400 text-emerald-950' : 'bg-emerald-950 text-amber-300'">
             {{ selectedPoster.type === 'event' ? '🎉 Evento Cultural' : '⭐ Comercio Destacado' }}
           </span>
         </div>
@@ -1861,6 +1926,12 @@ const getPosterImage = (poster) => {
   return poster?.imageurl || poster?.image_url || '/hero-bg.jpeg'
 }
 
+const isPosterVideo = (poster) => {
+  if (poster?.media_type === 'video') return true
+  const clean = getPosterImage(poster).split('?')[0].trim().toLowerCase()
+  return clean.endsWith('.mp4') || clean.endsWith('.webm') || clean.endsWith('.mov')
+}
+
 const openDirections = (place) => {
   if (!place) return
   stopAudioGuide()
@@ -1887,8 +1958,20 @@ const openDirections = (place) => {
 
 const openPosterDirections = (poster) => {
   if (!poster) return
-  const titleQuery = (poster.title || '').trim().toLowerCase()
   selectedPoster.value = null
+
+  if (poster.linked_place_id) {
+    const exactPlace = places.value.find(
+      p => String(p.place_id) === String(poster.linked_place_id)
+    )
+    if (exactPlace && exactPlace.location?.lat && exactPlace.location?.lng) {
+      openPlaceDrawer(exactPlace)
+      drawWalkingGuideTo(exactPlace.location.lat, exactPlace.location.lng, exactPlace.name)
+      return
+    }
+  }
+
+  const titleQuery = (poster.title || '').trim().toLowerCase()
   if (titleQuery) {
     const matchedPlace = places.value.find(
       p =>

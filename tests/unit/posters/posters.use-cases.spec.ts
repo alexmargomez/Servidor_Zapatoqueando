@@ -59,6 +59,50 @@ describe('Posters Use Cases', () => {
       });
       expect(result).toEqual(samplePoster.toResponse());
     });
+
+    it('should detect video media_type and persist event_date and linked_place_id for Reels', async () => {
+      const videoReel = new PosterEntity({
+        id: 2,
+        title: 'Festival de la Cidra',
+        description: 'Música y gastronomía en vivo',
+        imageUrl: '/uploads/1700000-reel.mp4',
+        type: 'event',
+        orderIndex: 0,
+        eventDate: 'Sáb 7:00 PM',
+        linkedPlaceId: 12,
+        likesCount: 34,
+        viewsCount: 190,
+      });
+      posterRepository.create.mockResolvedValue(videoReel);
+      const useCase = new CreatePosterUseCase(posterRepository);
+
+      const result = await useCase.execute({
+        title: 'Festival de la Cidra',
+        description: 'Música y gastronomía en vivo',
+        imageUrl: '/uploads/1700000-reel.mp4',
+        type: 'event',
+        event_date: 'Sáb 7:00 PM',
+        linked_place_id: '12',
+      });
+
+      expect(posterRepository.create).toHaveBeenCalledWith({
+        title: 'Festival de la Cidra',
+        description: 'Música y gastronomía en vivo',
+        imageUrl: '/uploads/1700000-reel.mp4',
+        type: 'event',
+        eventDate: 'Sáb 7:00 PM',
+        linkedPlaceId: 12,
+      });
+      expect(result).toEqual(
+        expect.objectContaining({
+          media_type: 'video',
+          event_date: 'Sáb 7:00 PM',
+          linked_place_id: 12,
+          likes_count: 34,
+          views_count: 190,
+        })
+      );
+    });
   });
 
   describe('UpdatePosterUseCase', () => {
