@@ -1,9 +1,7 @@
 <template>
-  <!-- Contenedor Inmersivo: Fullscreen sobre el Dock en Móvil / Estudio Reels 9:16 en Desktop -->
   <div
     class="fixed inset-x-0 top-0 bottom-[60px] md:top-16 md:bottom-0 z-[1019] bg-black md:bg-slate-950/95 md:backdrop-blur-2xl flex items-center justify-center overflow-hidden select-none"
   >
-    <!-- Fondo Ambiental Difuminado en Desktop -->
     <div
       v-if="activeItem && !isVideoMedia(activeItem)"
       class="hidden md:block absolute inset-0 opacity-25 pointer-events-none overflow-hidden"
@@ -15,7 +13,6 @@
       />
     </div>
 
-    <!-- PANEL LATERAL IZQUIERDO EN DESKTOP XL: Playlist Rápida de Reels -->
     <aside class="hidden xl:flex flex-col w-72 h-[calc(100dvh-6.5rem)] mr-7 bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-4 text-white z-20 shrink-0">
       <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
         <div>
@@ -71,7 +68,6 @@
       </div>
     </aside>
 
-    <!-- MODO OPCIONAL MOSAICO EN DESKTOP -->
     <div
       v-if="viewMode === 'grid'"
       class="hidden md:flex flex-col w-[86vw] max-w-5xl h-[calc(100dvh-6.5rem)] bg-slate-900/90 border border-white/15 rounded-3xl overflow-hidden z-20"
@@ -105,20 +101,15 @@
       </div>
     </div>
 
-    <!-- =================================================================== -->
-    <!-- ESCENARIO CENTRAL 9:16 ESTILO TIKTOK / INSTAGRAM REELS              -->
-    <!-- =================================================================== -->
     <div
       v-show="viewMode === 'reels'"
       class="relative w-full h-full md:h-[calc(100dvh-5.5rem)] md:w-auto md:aspect-[9/16] md:max-w-[430px] md:rounded-[2rem] overflow-hidden bg-black md:shadow-[0_25px_80px_rgba(0,0,0,0.85)] md:border md:border-white/15 flex flex-col z-20"
     >
-      <!-- CABECERA FLOTANTE TRANSPARENTE ESTILO TIKTOK (Para ti | Eventos | Destacados) -->
       <div
         style="padding-top: max(0.75rem, env(safe-area-inset-top, 0.75rem));"
         class="absolute top-0 inset-x-0 z-30 px-3.5 pb-4 bg-gradient-to-b from-black/80 via-black/35 to-transparent pointer-events-none"
       >
         <div class="flex items-center justify-between gap-2 pointer-events-auto">
-          <!-- Botón Regresar al Mapa -->
           <button
             @click="close"
             type="button"
@@ -128,7 +119,6 @@
             ←
           </button>
 
-          <!-- Pestañas Superiores Estilo TikTok -->
           <div class="flex items-center gap-4">
             <button
               v-for="tab in tabs"
@@ -148,7 +138,6 @@
             </button>
           </div>
 
-          <!-- Botón Buscar -->
           <button
             @click="showSearchOverlay = !showSearchOverlay"
             type="button"
@@ -164,7 +153,6 @@
           </button>
         </div>
 
-        <!-- Barra de Búsqueda Flotante Desplegable -->
         <div v-if="showSearchOverlay" class="mt-2.5 pointer-events-auto">
           <div class="bg-black/70 backdrop-blur-xl border border-white/20 rounded-full px-3.5 py-1.5 flex items-center gap-2">
             <input
@@ -185,13 +173,11 @@
         </div>
       </div>
 
-      <!-- ESTADO CARGANDO -->
       <div v-if="loading" class="flex-1 flex flex-col items-center justify-center gap-3 text-white">
         <div class="w-10 h-10 border-4 border-white/20 border-t-amber-400 rounded-full animate-spin"></div>
         <span class="text-xs font-bold text-white/70 tracking-wider uppercase">Cargando Reels de Zapatoca...</span>
       </div>
 
-      <!-- ESTADO VACÍO -->
       <div v-else-if="filteredItems.length === 0" class="flex-1 flex flex-col items-center justify-center p-8 text-center text-white">
         <div class="w-16 h-16 rounded-3xl bg-white/10 flex items-center justify-center text-3xl mb-3">🎭</div>
         <h3 class="text-base font-extrabold mb-1">No hay publicaciones en este filtro</h3>
@@ -205,9 +191,6 @@
         </button>
       </div>
 
-      <!-- ================================================================= -->
-      <!-- FEED VERTICAL MAGNÉTICO (SNAP-Y MANDATORY)                        -->
-      <!-- ================================================================= -->
       <div
         v-else
         ref="feedContainerRef"
@@ -222,7 +205,6 @@
           @click="handleSlideTap($event, ev, idx)"
           class="relative w-full h-full snap-start snap-always shrink-0 overflow-hidden bg-black flex items-center justify-center cursor-pointer"
         >
-          <!-- 1. CAPA MULTIMEDIA: VIDEO NATIVO O IMAGEN CON KEN BURNS -->
           <template v-if="isVideoMedia(ev)">
             <video
               :ref="(el) => registerVideoRef(el, idx)"
@@ -234,7 +216,6 @@
               class="w-full h-full object-cover"
             ></video>
 
-            <!-- Indicador Central de Pausa en Video -->
             <div
               v-if="pausedSlides[ev.id]"
               class="absolute inset-0 z-20 flex items-center justify-center pointer-events-none"
@@ -246,13 +227,11 @@
           </template>
 
           <template v-else>
-            <!-- Fondo desenfocado para llenar 9:16 sin bordes negros feos -->
             <img
               :src="getMediaUrl(ev)"
               alt=""
               class="absolute inset-0 w-full h-full object-cover blur-2xl scale-115 opacity-60 pointer-events-none"
             />
-            <!-- Imagen Principal con animación suave tipo Historia/Reel -->
             <img
               :src="getMediaUrl(ev)"
               :alt="ev.title"
@@ -264,7 +243,6 @@
             />
           </template>
 
-          <!-- ANIMACIÓN DE CORAZÓN FLOTANTE AL HACER DOBLE TOQUE (TIKTOK HEART BURST) -->
           <transition name="heart-pop">
             <div
               v-if="heartBurst && heartBurst.posterId === ev.id"
@@ -275,17 +253,15 @@
             </div>
           </transition>
 
-          <!-- 2. RIEL VERTICAL DERECHO DE ACCIONES ESTILO TIKTOK -->
           <div
             @click.stop
             class="absolute right-2.5 bottom-6 z-30 flex flex-col items-center gap-4"
           >
-            <!-- Avatar del Comercio / Lugar Vinculado -->
             <button
               @click="openDirections(ev)"
               type="button"
               class="relative group mb-1 cursor-pointer"
-              :title="getLinkedPlace(ev) ? `Ir a ${getLinkedPlace(ev).name}` : 'Ubicar en el mapa'"
+              :title="getLinkedPlace(ev) ? `Ir a ${getLinkedPlace(ev)?.name}` : 'Ubicar en el mapa'"
             >
               <div class="w-11 h-11 rounded-full p-0.5 bg-gradient-to-tr from-amber-400 to-emerald-500 shadow-lg">
                 <img
@@ -299,7 +275,6 @@
               </span>
             </button>
 
-            <!-- Botón Me Encanta / Me Interesa -->
             <button
               @click="toggleLike(ev)"
               type="button"
@@ -323,7 +298,6 @@
               </span>
             </button>
 
-            <!-- Botón Cómo Llegar en el Mapa -->
             <button
               @click="openDirections(ev)"
               type="button"
@@ -336,7 +310,6 @@
               <span class="text-[10px] font-extrabold text-white drop-shadow">Mapa</span>
             </button>
 
-            <!-- Botón Sonido (Video) o Narrador por Voz (Afiche) -->
             <button
               @click="toggleSoundOrNarration(ev, idx)"
               type="button"
@@ -360,7 +333,6 @@
               </span>
             </button>
 
-            <!-- Botón Ajustar Afiche Completo (Solo para imágenes con texto) -->
             <button
               v-if="!isVideoMedia(ev)"
               @click="toggleContainMode(ev.id)"
@@ -381,7 +353,6 @@
               <span class="text-[10px] font-extrabold text-white drop-shadow">Afiche</span>
             </button>
 
-            <!-- Botón Compartir -->
             <button
               @click="shareEvent(ev)"
               type="button"
@@ -395,13 +366,11 @@
             </button>
           </div>
 
-          <!-- 3. SUPERPOSICIÓN INFERIOR IZQUIERDA (INFO DEL EVENTO / CAPTION TIKTOK) -->
           <div
             @click.stop
             class="absolute inset-x-0 bottom-0 z-20 pt-20 pb-5 pl-4 pr-16 bg-gradient-to-t from-black/95 via-black/65 to-transparent text-white pointer-events-none"
           >
             <div class="pointer-events-auto space-y-2">
-              <!-- Badges Superiores: Tipo + Fecha + Lugar -->
               <div class="flex flex-wrap items-center gap-1.5">
                 <span
                   class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm"
@@ -423,23 +392,20 @@
                   type="button"
                   class="text-[10px] font-extrabold bg-emerald-950/85 hover:bg-emerald-900 border border-emerald-400/40 text-emerald-200 px-2.5 py-0.5 rounded-full flex items-center gap-1 cursor-pointer"
                 >
-                  <span>📍 {{ getLinkedPlace(ev).name }}</span>
+                  <span>📍 {{ getLinkedPlace(ev)?.name }}</span>
                 </button>
               </div>
 
-              <!-- Cuenta / Identificador Estilo TikTok -->
               <div class="flex items-center gap-1.5 text-xs font-extrabold text-white/90">
                 <span>@{{ getHandleName(ev) }}</span>
                 <span class="w-3.5 h-3.5 rounded-full bg-amber-400 text-emerald-950 text-[9px] font-black inline-flex items-center justify-center">✓</span>
                 <span class="text-[11px] text-white/50 font-semibold tabular-metrics">· {{ idx + 1 }}/{{ filteredItems.length }}</span>
               </div>
 
-              <!-- Título Principal -->
               <h2 class="text-base sm:text-lg font-black leading-snug text-white drop-shadow">
                 {{ ev.title }}
               </h2>
 
-              <!-- Descripción Expandible -->
               <div
                 v-if="ev.description"
                 @click="toggleExpandDesc(ev.id)"
@@ -461,14 +427,13 @@
                 {{ expandedDesc[ev.id] ? 'Mostrar menos ▲' : 'Ver descripción completa ▼' }}
               </button>
 
-              <!-- Botón CTA Directo al Mapa Interactivo -->
               <div class="pt-1 flex items-center gap-2">
                 <button
                   @click="openDirections(ev)"
                   type="button"
                   class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-black text-xs px-4 py-2 rounded-full shadow-lg transition-transform active:scale-95 flex items-center gap-1.5 cursor-pointer"
                 >
-                  <span>🧭 {{ getLinkedPlace(ev) ? `Ir a ${getLinkedPlace(ev).name}` : 'Ubicar en el mapa' }}</span>
+                  <span>🧭 {{ getLinkedPlace(ev) ? `Ir a ${getLinkedPlace(ev)?.name}` : 'Ubicar en el mapa' }}</span>
                   <span>→</span>
                 </button>
               </div>
@@ -478,7 +443,6 @@
       </div>
     </div>
 
-    <!-- CONTROLES LATERALES DERECHOS EN DESKTOP (Subir / Bajar Reel con clic) -->
     <div v-if="viewMode === 'reels' && filteredItems.length > 0" class="hidden md:flex flex-col items-center gap-3 ml-5 z-20">
       <button
         @click=" close "
@@ -516,36 +480,43 @@
   </div>
 </template>
 
-<script setup>
-import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
+<script setup lang="ts">
+import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch, type ComponentPublicInstance } from 'vue'
 import { useRouter } from 'vue-router'
+import type { PlaceItem, PosterItem } from '../types/models'
+
+interface HeartBurstState {
+  posterId: number
+  x: number
+  y: number
+}
 
 const router = useRouter()
-const allPosters = ref([])
-const allPlaces = ref([])
+const allPosters = ref<PosterItem[]>([])
+const allPlaces = ref<PlaceItem[]>([])
 const loading = ref(true)
 const activeTab = ref('all')
 const searchQuery = ref('')
 const showSearchOverlay = ref(false)
-const viewMode = ref('reels')
+const viewMode = ref<'reels' | 'grid'>('reels')
 
-const feedContainerRef = ref(null)
-const slideEls = new Map()
-const videoEls = new Map()
+const feedContainerRef = ref<HTMLElement | null>(null)
+const slideEls = new Map<number, HTMLElement>()
+const videoEls = new Map<number, HTMLVideoElement>()
 const activeSlideIndex = ref(0)
 const isMuted = ref(true)
-const pausedSlides = ref({})
-const containModeSlides = ref({})
-const expandedDesc = ref({})
-const likedIds = ref([])
-const viewedIdsInSession = new Set()
-const heartBurst = ref(null)
-const speakingPosterId = ref(null)
+const pausedSlides = ref<Record<number, boolean>>({})
+const containModeSlides = ref<Record<number, boolean>>({})
+const expandedDesc = ref<Record<number, boolean>>({})
+const likedIds = ref<number[]>([])
+const viewedIdsInSession = new Set<number>()
+const heartBurst = ref<HeartBurstState | null>(null)
+const speakingPosterId = ref<number | null>(null)
 
-let slideObserver = null
+let slideObserver: IntersectionObserver | null = null
 let lastTapTimestamp = 0
-let singleTapTimer = null
-let heartBurstTimer = null
+let singleTapTimer: ReturnType<typeof setTimeout> | null = null
+let heartBurstTimer: ReturnType<typeof setTimeout> | null = null
 
 const tabs = [
   { label: 'Para ti', value: 'all' },
@@ -553,37 +524,7 @@ const tabs = [
   { label: '⭐ Destacados', value: 'business' }
 ]
 
-const filteredItems = computed(() => {
-  const q = searchQuery.value.trim().toLowerCase()
-  return allPosters.value.filter(item => {
-    const itemType = item.type || 'event'
-    const matchesTab = activeTab.value === 'all' || itemType === activeTab.value
-    const linkedPlaceName = getLinkedPlace(item)?.name?.toLowerCase() || ''
-    const matchesQuery =
-      !q ||
-      (item.title && item.title.toLowerCase().includes(q)) ||
-      (item.description && item.description.toLowerCase().includes(q)) ||
-      (item.event_date && item.event_date.toLowerCase().includes(q)) ||
-      linkedPlaceName.includes(q)
-    return matchesTab && matchesQuery
-  })
-})
-
-const activeItem = computed(() => {
-  return filteredItems.value[activeSlideIndex.value] || filteredItems.value[0] || null
-})
-
-const getMediaUrl = (ev) => {
-  return ev?.imageurl || ev?.image_url || '/hero-bg.jpeg'
-}
-
-const isVideoMedia = (ev) => {
-  if (ev?.media_type === 'video') return true
-  const clean = getMediaUrl(ev).split('?')[0].trim().toLowerCase()
-  return clean.endsWith('.mp4') || clean.endsWith('.webm') || clean.endsWith('.mov')
-}
-
-const getLinkedPlace = (ev) => {
+const getLinkedPlace = (ev?: PosterItem | null): PlaceItem | null => {
   if (!ev || allPlaces.value.length === 0) return null
   if (ev.linked_place_id) {
     const exact = allPlaces.value.find(p => String(p.place_id) === String(ev.linked_place_id))
@@ -594,13 +535,43 @@ const getLinkedPlace = (ev) => {
   return (
     allPlaces.value.find(
       p =>
-        (p.name && p.name.toLowerCase().includes(titleQuery)) ||
+        Boolean(p.name && p.name.toLowerCase().includes(titleQuery)) ||
         (titleQuery.includes((p.name || '').toLowerCase()) && (p.name || '').length > 3)
     ) || null
   )
 }
 
-const getHandleName = (ev) => {
+const filteredItems = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase()
+  return allPosters.value.filter(item => {
+    const itemType = item.type || 'event'
+    const matchesTab = activeTab.value === 'all' || itemType === activeTab.value
+    const linkedPlaceName = getLinkedPlace(item)?.name?.toLowerCase() || ''
+    const matchesQuery =
+      !q ||
+      Boolean(item.title && item.title.toLowerCase().includes(q)) ||
+      Boolean(item.description && item.description.toLowerCase().includes(q)) ||
+      Boolean(item.event_date && item.event_date.toLowerCase().includes(q)) ||
+      linkedPlaceName.includes(q)
+    return matchesTab && matchesQuery
+  })
+})
+
+const activeItem = computed<PosterItem | null>(() => {
+  return filteredItems.value[activeSlideIndex.value] || filteredItems.value[0] || null
+})
+
+const getMediaUrl = (ev?: PosterItem | null): string => {
+  return ev?.imageurl || ev?.image_url || '/hero-bg.jpeg'
+}
+
+const isVideoMedia = (ev?: PosterItem | null): boolean => {
+  if (ev?.media_type === 'video') return true
+  const clean = getMediaUrl(ev).split('?')[0].trim().toLowerCase()
+  return clean.endsWith('.mp4') || clean.endsWith('.webm') || clean.endsWith('.mov')
+}
+
+const getHandleName = (ev?: PosterItem | null): string => {
   const linked = getLinkedPlace(ev)
   if (linked?.name) {
     return linked.name.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]/g, '')
@@ -608,23 +579,23 @@ const getHandleName = (ev) => {
   return ev?.type === 'business' ? 'ComercioDestacado' : 'ZapatocaCultural'
 }
 
-const registerSlideRef = (el, idx) => {
-  if (el) {
+const registerSlideRef = (el: Element | ComponentPublicInstance | null, idx: number) => {
+  if (el instanceof HTMLElement) {
     slideEls.set(idx, el)
   } else {
     slideEls.delete(idx)
   }
 }
 
-const registerVideoRef = (el, idx) => {
-  if (el) {
+const registerVideoRef = (el: Element | ComponentPublicInstance | null, idx: number) => {
+  if (el instanceof HTMLVideoElement) {
     videoEls.set(idx, el)
   } else {
     videoEls.delete(idx)
   }
 }
 
-const trackPosterMetric = async (posterId, metric) => {
+const trackPosterMetric = async (posterId: number, metric: 'view' | 'like') => {
   if (!posterId) return
   try {
     const res = await fetch(`/api/posters/${posterId}/track`, {
@@ -633,7 +604,7 @@ const trackPosterMetric = async (posterId, metric) => {
       body: JSON.stringify({ metric })
     })
     if (res.ok) {
-      const json = await res.json().catch(() => null)
+      const json: { data?: PosterItem } | null = await res.json().catch(() => null)
       if (json?.data) {
         const idx = allPosters.value.findIndex(p => p.id === posterId)
         if (idx !== -1) {
@@ -642,11 +613,18 @@ const trackPosterMetric = async (posterId, metric) => {
       }
     }
   } catch {
-    // Silencioso en modo offline
+    return
   }
 }
 
-const syncActiveVideoPlayback = (activeIndex) => {
+const stopSpeechNarration = () => {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel()
+  }
+  speakingPosterId.value = null
+}
+
+const syncActiveVideoPlayback = (activeIndex: number) => {
   stopSpeechNarration()
   videoEls.forEach((videoEl, idx) => {
     if (!videoEl) return
@@ -674,7 +652,7 @@ const setupIntersectionObserver = () => {
   }
   if (!feedContainerRef.value) return
 
-  slideObserver = new IntersectionObserver(
+  const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
@@ -690,12 +668,13 @@ const setupIntersectionObserver = () => {
     }
   )
 
+  slideObserver = observer
   slideEls.forEach((el) => {
-    slideObserver.observe(el)
+    observer.observe(el)
   })
 }
 
-const scrollToSlide = (targetIdx) => {
+const scrollToSlide = (targetIdx: number) => {
   if (targetIdx < 0 || targetIdx >= filteredItems.value.length) return
   const el = slideEls.get(targetIdx)
   if (el) {
@@ -704,7 +683,7 @@ const scrollToSlide = (targetIdx) => {
   }
 }
 
-const selectTab = async (tabValue) => {
+const selectTab = async (tabValue: string) => {
   activeTab.value = tabValue
   activeSlideIndex.value = 0
   await nextTick()
@@ -722,7 +701,7 @@ watch(filteredItems, async () => {
   syncActiveVideoPlayback(0)
 })
 
-const isLiked = (posterId) => {
+const isLiked = (posterId: number): boolean => {
   return likedIds.value.includes(Number(posterId))
 }
 
@@ -730,11 +709,11 @@ const saveLikedIds = () => {
   try {
     localStorage.setItem('zapatoqueando_liked_reels_v1', JSON.stringify(likedIds.value))
   } catch {
-    // Ignorar cuota localStorage
+    return
   }
 }
 
-const toggleLike = (ev, forceLikeOnly = false) => {
+const toggleLike = (ev: PosterItem, forceLikeOnly = false) => {
   if (!ev?.id) return
   const id = Number(ev.id)
   const alreadyLiked = isLiked(id)
@@ -751,8 +730,10 @@ const toggleLike = (ev, forceLikeOnly = false) => {
   trackPosterMetric(id, 'like')
 }
 
-const triggerHeartBurst = (event, ev) => {
-  const rect = event.currentTarget.getBoundingClientRect()
+const triggerHeartBurst = (event: MouseEvent, ev: PosterItem) => {
+  const target = event.currentTarget as HTMLElement | null
+  if (!target) return
+  const rect = target.getBoundingClientRect()
   const x = (event.clientX || rect.left + rect.width / 2) - rect.left
   const y = (event.clientY || rect.top + rect.height / 2) - rect.top
   heartBurst.value = { posterId: ev.id, x, y }
@@ -762,7 +743,7 @@ const triggerHeartBurst = (event, ev) => {
   }, 750)
 }
 
-const handleSlideTap = (event, ev, idx) => {
+const handleSlideTap = (event: MouseEvent, ev: PosterItem, idx: number) => {
   const now = Date.now()
   if (now - lastTapTimestamp < 280) {
     if (singleTapTimer) {
@@ -791,14 +772,7 @@ const handleSlideTap = (event, ev, idx) => {
   }
 }
 
-const stopSpeechNarration = () => {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel()
-  }
-  speakingPosterId.value = null
-}
-
-const toggleSoundOrNarration = (ev, idx) => {
+const toggleSoundOrNarration = (ev: PosterItem, idx: number) => {
   if (isVideoMedia(ev)) {
     isMuted.value = !isMuted.value
     const videoEl = videoEls.get(idx)
@@ -839,21 +813,21 @@ const toggleSoundOrNarration = (ev, idx) => {
   window.speechSynthesis.speak(utterance)
 }
 
-const toggleContainMode = (posterId) => {
+const toggleContainMode = (posterId: number) => {
   containModeSlides.value = {
     ...containModeSlides.value,
     [posterId]: !containModeSlides.value[posterId]
   }
 }
 
-const toggleExpandDesc = (posterId) => {
+const toggleExpandDesc = (posterId: number) => {
   expandedDesc.value = {
     ...expandedDesc.value,
     [posterId]: !expandedDesc.value[posterId]
   }
 }
 
-const openDirections = (ev) => {
+const openDirections = (ev: PosterItem) => {
   stopSpeechNarration()
   router.push('/')
   setTimeout(() => {
@@ -861,7 +835,7 @@ const openDirections = (ev) => {
   }, 90)
 }
 
-const shareEvent = async (ev) => {
+const shareEvent = async (ev: PosterItem) => {
   const datePart = ev.event_date ? ` (${ev.event_date})` : ''
   const shareText = `✨ Mira "${ev.title}"${datePart} en Zapatoca · Zapatoqueando: ${ev.description || ''}`.trim()
   const shareUrl = window.location.origin + '/eventos'
@@ -870,7 +844,8 @@ const shareEvent = async (ev) => {
       await navigator.share({ title: ev.title, text: shareText, url: shareUrl })
       return
     } catch {
-      // Fallback a WhatsApp
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`, '_blank', 'noopener')
+      return
     }
   }
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`, '_blank', 'noopener')
@@ -881,7 +856,7 @@ const close = () => {
   router.push('/')
 }
 
-const handleKeydown = (e) => {
+const handleKeydown = (e: KeyboardEvent) => {
   if (e.key === 'Escape') {
     close()
   } else if (e.key === 'ArrowDown' && viewMode.value === 'reels') {
@@ -909,13 +884,13 @@ onMounted(async () => {
       fetch('/api/places').catch(() => null)
     ])
     if (postersRes.ok) {
-      const data = await postersRes.json()
+      const data: { message?: string; data?: PosterItem[] } = await postersRes.json()
       if (data.message === 'success' && Array.isArray(data.data)) {
         allPosters.value = data.data
       }
     }
     if (placesRes && placesRes.ok) {
-      const placesData = await placesRes.json().catch(() => ({}))
+      const placesData: { data?: PlaceItem[] } = await placesRes.json().catch(() => ({}))
       if (Array.isArray(placesData.data)) {
         allPlaces.value = placesData.data
       }

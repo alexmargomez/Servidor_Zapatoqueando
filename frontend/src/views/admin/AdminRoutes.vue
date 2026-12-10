@@ -1,6 +1,5 @@
 <template>
   <div class="space-y-6">
-    <!-- Tarjetas KPI de Resumen -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between">
         <div>
@@ -29,7 +28,6 @@
       </div>
     </div>
 
-    <!-- Header y Acción Principal -->
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-white p-6 rounded-2xl shadow-2xs border border-slate-200/80">
       <div>
         <h3 class="text-lg font-extrabold text-emerald-950">Senderos y Rutas Ecológicas</h3>
@@ -45,7 +43,6 @@
       </button>
     </div>
 
-    <!-- Lista de Rutas -->
     <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 overflow-hidden">
       <div v-if="loading" class="p-8 text-center text-slate-500 font-medium">Cargando senderos...</div>
       
@@ -54,7 +51,6 @@
       </div>
       
       <template v-else>
-        <!-- Vista Desktop (Tabla) -->
         <table class="w-full text-left border-collapse hidden md:table">
           <thead>
             <tr class="bg-stone-50 border-b border-slate-200/80 text-slate-500 text-xs uppercase tracking-wider">
@@ -109,7 +105,6 @@
           </tbody>
         </table>
 
-        <!-- Vista Móvil (Tarjetas) -->
         <div class="md:hidden flex flex-col">
           <div v-for="route in routesList" :key="'mob-'+route.id" class="p-4 border-b border-slate-100 last:border-b-0 hover:bg-emerald-50/30 transition-colors">
             <div class="flex justify-between items-start mb-2">
@@ -142,7 +137,6 @@
       </template>
     </div>
 
-    <!-- Modal Formulario -->
     <div v-if="showModal" class="fixed inset-0 bg-emerald-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
       <div class="bg-white rounded-3xl shadow-2xl w-full max-w-6xl h-[90vh] flex flex-col overflow-hidden border border-slate-200">
         <div class="bg-stone-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center shrink-0">
@@ -156,7 +150,6 @@
         </div>
         
         <div class="flex-1 flex flex-row relative overflow-hidden">
-          <!-- Formulario Lado Izquierdo (o Bottom Sheet en móvil) -->
           <form @submit.prevent="saveItem" id="routeForm" 
             :class="[
               'bg-white z-10 md:static md:w-[360px] lg:w-[390px] md:h-full md:border-r border-slate-200 flex flex-col transition-all duration-300 shrink-0',
@@ -164,7 +157,6 @@
               isFormExpanded ? 'h-[78vh]' : 'h-[65px] md:h-full'
             ]"
           >
-            <!-- Toggle Móvil -->
             <div class="md:hidden flex justify-center items-center h-[65px] shrink-0 border-b border-slate-200 cursor-pointer bg-stone-50 rounded-t-3xl hover:bg-emerald-50/50" @click="isFormExpanded = !isFormExpanded">
               <div class="flex flex-col items-center text-emerald-800">
                 <svg v-if="!isFormExpanded" class="w-6 h-6 animate-bounce mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
@@ -173,7 +165,6 @@
               </div>
             </div>
 
-            <!-- Contenido del formulario -->
             <div class="p-4 md:p-5 space-y-4 overflow-y-auto flex-1">
               <div>
                 <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1">Nombre del Sendero</label>
@@ -186,7 +177,6 @@
                 <textarea v-model="form.description" rows="2" placeholder="Describe el paisaje, puntos de agua o recomendaciones..." class="w-full px-4 py-2.5 bg-stone-50 border border-slate-300 focus:border-emerald-700 focus:bg-white focus:ring-4 focus:ring-emerald-600/10 rounded-xl outline-none transition-all text-emerald-950 text-sm"></textarea>
               </div>
 
-              <!-- Selector de Pincel de Color para el Próximo Tramo -->
               <div class="bg-stone-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
                 <div class="flex items-center justify-between">
                   <label class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-950">🎨 Color del Tramo al Trazar</label>
@@ -217,7 +207,6 @@
                 </p>
               </div>
 
-              <!-- Termómetro de Dificultad Global y Métricas Calculadas Automáticamente -->
               <div class="bg-emerald-950 text-white rounded-2xl p-4 space-y-3 shadow-md">
                 <div class="flex items-center justify-between gap-2">
                   <div>
@@ -229,7 +218,6 @@
                   </span>
                 </div>
 
-                <!-- Barra Termómetro Proporcional Multicolor -->
                 <div class="space-y-1.5">
                   <div class="h-3 w-full rounded-full bg-white/15 overflow-hidden flex p-0.5 gap-0.5">
                     <div
@@ -269,11 +257,9 @@
             </div>
           </form>
 
-          <!-- Mapa Lado Derecho (Fondo en móvil) -->
           <div class="flex-1 h-full flex flex-col relative bg-slate-100 z-0 pb-[65px] md:pb-0">
             <div id="admin-route-map" class="w-full h-full z-10"></div>
 
-            <!-- Barra Flotante de Pincel de Color Directo en el Mapa -->
             <div class="absolute top-3 left-3 right-16 z-[1000] pointer-events-none flex flex-wrap items-center gap-1.5">
               <div class="bg-white/95 backdrop-blur-md p-1.5 rounded-2xl shadow-lg border border-slate-200/80 flex items-center gap-1 pointer-events-auto flex-wrap">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 px-2 hidden sm:inline">Tramo:</span>
@@ -295,7 +281,6 @@
               </div>
             </div>
             
-            <!-- Controles Flotantes del Mapa (Deshacer / Limpiar) -->
             <div class="absolute top-3 right-3 z-[1000] flex flex-col gap-2">
               <button type="button" @click="undoLastPoint" :disabled="currentPath.length === 0" class="bg-white p-2.5 rounded-xl shadow-lg text-emerald-950 hover:text-emerald-700 disabled:opacity-50 transition-colors cursor-pointer" title="Deshacer último punto">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>
@@ -319,13 +304,66 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import { apiFetch } from '../../utils/api'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import type {
+  DifficultyBreakdownItem,
+  RouteDifficultyLevel,
+  RouteGeoJsonFeature,
+  RouteGeometry,
+  RouteSegmentItem
+} from '../../types/models'
+
+interface DifficultyMeta {
+  level: RouteDifficultyLevel
+  color: string
+  weight: number
+  speedKmh: number
+  hint: string
+}
+
+interface AdminRouteItem {
+  id: number
+  name: string
+  description: string
+  duration: string | number
+  distance_km: number
+  distance_label: string
+  difficulty: RouteDifficultyLevel
+  color: string
+  segments: RouteSegmentItem[]
+  difficulty_breakdown: DifficultyBreakdownItem[]
+  geometry: RouteGeometry
+  views_count?: number
+  starts_count?: number
+}
+
+interface DetailedRouteSegment {
+  index: number
+  coords: [[number, number], [number, number]]
+  difficulty: RouteDifficultyLevel
+  color: string
+  weight: number
+  distance_km: number
+  duration_min: number
+}
+
+interface RouteFormState {
+  id: number | null
+  name: string
+  description: string
+  duration: number | string
+  difficulty: RouteDifficultyLevel
+  color: string
+}
 
 const isFormExpanded = ref(false)
+let map: L.Map | null = null
+let segmentsLayerGroup: L.LayerGroup | null = null
+let markersGroup: L.LayerGroup | null = null
 
 watch(isFormExpanded, async () => {
   await nextTick()
@@ -337,18 +375,25 @@ watch(isFormExpanded, async () => {
   }
 })
 
-const difficultyOptions = [
+const difficultyOptions: DifficultyMeta[] = [
   { level: 'Fácil', color: '#eab308', weight: 1, speedKmh: 4.5, hint: 'Plano · Amarillo' },
   { level: 'Media', color: '#f97316', weight: 2, speedKmh: 4.0, hint: 'Moderado · Naranja' },
   { level: 'Difícil', color: '#ea580c', weight: 3, speedKmh: 3.2, hint: 'Exigente · Naranja Osc.' },
   { level: 'Experto', color: '#dc2626', weight: 4, speedKmh: 2.5, hint: 'Alta pendiente · Rojo' }
 ]
 
-const getDifficultyMeta = (level) => {
+const normalizeLevel = (level?: string | null): RouteDifficultyLevel => {
+  if (level === 'Fácil' || level === 'Media' || level === 'Difícil' || level === 'Experto') {
+    return level
+  }
+  return 'Fácil'
+}
+
+const getDifficultyMeta = (level?: string | null): DifficultyMeta => {
   return difficultyOptions.find(o => o.level === level) || difficultyOptions[0]
 }
 
-const getDifficultyBadgeClass = (difficulty) => {
+const getDifficultyBadgeClass = (difficulty?: string): string => {
   switch (difficulty) {
     case 'Fácil':
       return 'bg-amber-50 text-amber-800 border-amber-200'
@@ -363,14 +408,14 @@ const getDifficultyBadgeClass = (difficulty) => {
   }
 }
 
-const activeBrushDifficulty = ref('Fácil')
+const activeBrushDifficulty = ref<RouteDifficultyLevel>('Fácil')
 
-const routesList = ref([])
+const routesList = ref<AdminRouteItem[]>([])
 const loading = ref(true)
 const saving = ref(false)
 const showModal = ref(false)
 
-const form = ref({
+const form = ref<RouteFormState>({
   id: null,
   name: '',
   description: '',
@@ -379,32 +424,29 @@ const form = ref({
   color: '#eab308'
 })
 
-const errors = ref({})
+const errors = ref<{ name?: string }>({})
+const currentPath = ref<[number, number][]>([])
+const segmentDifficulties = ref<RouteDifficultyLevel[]>([])
 
-// Lista de puntos [lng, lat] y dificultad de cada tramo [i -> i+1]
-const currentPath = ref([])
-const segmentDifficulties = ref([])
-
-const haversinePairKm = (pt1, pt2) => {
+const haversinePairKm = (pt1: [number, number], pt2: [number, number]): number => {
   if (!Array.isArray(pt1) || !Array.isArray(pt2) || pt1.length < 2 || pt2.length < 2) return 0
   const [lng1, lat1] = pt1
   const [lng2, lat2] = pt2
   if (typeof lat1 !== 'number' || typeof lng1 !== 'number' || typeof lat2 !== 'number' || typeof lng2 !== 'number') {
     return 0
   }
-  const toRad = (deg) => (deg * Math.PI) / 180
-  const R = 6371
+  const toRad = (deg: number) => (deg * Math.PI) / 180
+  const earthRadiusKm = 6371
   const dLat = toRad(lat2 - lat1)
   const dLng = toRad(lng2 - lng1)
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2)
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-  return R * c
+  return earthRadiusKm * c
 }
 
-// Calcular distancia en km de cualquier arreglo de coordenadas [[lng, lat], ...]
-const calculatePathKm = (coords) => {
+const calculatePathKm = (coords?: [number, number][]): number => {
   if (!Array.isArray(coords) || coords.length < 2) return 0
   let totalKm = 0
   for (let i = 0; i < coords.length - 1; i++) {
@@ -413,18 +455,17 @@ const calculatePathKm = (coords) => {
   return totalKm
 }
 
-const getPathDistanceLabel = (coords) => {
+const getPathDistanceLabel = (coords?: [number, number][]): string => {
   const km = calculatePathKm(coords)
   if (km <= 0) return '0 m'
   if (km < 1) return `${Math.round(km * 1000)} m`
   return `${km.toFixed(2)} km`
 }
 
-// Segmentos detallados con distancia y duración individual
-const detailedSegments = computed(() => {
+const detailedSegments = computed<DetailedRouteSegment[]>(() => {
   const pts = currentPath.value
   if (!Array.isArray(pts) || pts.length < 2) return []
-  const list = []
+  const list: DetailedRouteSegment[] = []
   for (let i = 0; i < pts.length - 1; i++) {
     const level = segmentDifficulties.value[i] || 'Fácil'
     const meta = getDifficultyMeta(level)
@@ -449,15 +490,13 @@ const computedDistanceKm = computed(() => {
 
 const computedDistanceLabel = computed(() => getPathDistanceLabel(currentPath.value))
 
-// Duración ponderada sumando el tiempo real de cada tramo según su dificultad
 const computedDurationMinutes = computed(() => {
   if (detailedSegments.value.length === 0) return 5
   const totalMin = detailedSegments.value.reduce((acc, s) => acc + s.duration_min, 0)
   return Math.max(5, Math.round(totalMin))
 })
 
-// Cálculo automático de la Dificultad Global al finalizar o trazar los segmentos
-const computedGlobalDifficulty = computed(() => {
+const computedGlobalDifficulty = computed<RouteDifficultyLevel>(() => {
   const segs = detailedSegments.value
   const totalKm = computedDistanceKm.value
   if (segs.length === 0 || totalKm <= 0) {
@@ -494,7 +533,7 @@ const computedGlobalColor = computed(() => {
   return getDifficultyMeta(computedGlobalDifficulty.value).color
 })
 
-const computedDifficultyBreakdown = computed(() => {
+const computedDifficultyBreakdown = computed<DifficultyBreakdownItem[]>(() => {
   const segs = detailedSegments.value
   const totalKm = computedDistanceKm.value
   if (segs.length === 0 || totalKm <= 0) {
@@ -502,7 +541,12 @@ const computedDifficultyBreakdown = computed(() => {
     return [{ difficulty: meta.level, color: meta.color, distance_km: 0, percentage: 100 }]
   }
 
-  const totals = { 'Fácil': 0, 'Media': 0, 'Difícil': 0, 'Experto': 0 }
+  const totals: Record<RouteDifficultyLevel, number> = {
+    'Fácil': 0,
+    'Media': 0,
+    'Difícil': 0,
+    'Experto': 0
+  }
   for (const s of segs) {
     totals[s.difficulty] = (totals[s.difficulty] || 0) + s.distance_km
   }
@@ -517,27 +561,25 @@ const computedDifficultyBreakdown = computed(() => {
     }))
 })
 
-let map = null
-let segmentsLayerGroup = null
-let markersGroup = null
-
 const loadData = async () => {
   try {
     loading.value = true
     const res = await apiFetch('/api/routes')
-    const data = await res.json()
-    routesList.value = data.features.map(f => ({
+    const data: { features?: RouteGeoJsonFeature[] } = await res.json()
+    routesList.value = (data.features || []).map((f): AdminRouteItem => ({
       id: f.properties.id,
       name: f.properties.name,
-      description: f.properties.description,
-      duration: f.properties.duration,
-      distance_km: f.properties.distance_km,
-      distance_label: f.properties.distance_label,
-      difficulty: f.properties.difficulty,
-      color: f.properties.color,
+      description: f.properties.description || '',
+      duration: f.properties.duration ?? 5,
+      distance_km: f.properties.distance_km ?? 0,
+      distance_label: f.properties.distance_label || '0 m',
+      difficulty: normalizeLevel(f.properties.difficulty),
+      color: f.properties.color || '#eab308',
       segments: f.properties.segments || f.geometry?.segments || [],
       difficulty_breakdown: f.properties.difficulty_breakdown || [],
-      geometry: f.geometry
+      geometry: f.geometry,
+      views_count: f.properties.views_count ?? 0,
+      starts_count: f.properties.starts_count ?? 0
     }))
   } catch (err) {
     console.error(err)
@@ -559,37 +601,36 @@ const renderPath = () => {
     markersGroup = L.layerGroup().addTo(map)
   }
 
-  // Dibujar cada tramo con su propio color de dificultad
+  const segGroup = segmentsLayerGroup
+  const markGroup = markersGroup
+
   detailedSegments.value.forEach((seg) => {
-    const latlngs = [
+    const latlngs: L.LatLngTuple[] = [
       [seg.coords[0][1], seg.coords[0][0]],
       [seg.coords[1][1], seg.coords[1][0]]
     ]
 
-    // Halo oscuro exterior para alto contraste sobre imagen satelital
     L.polyline(latlngs, {
       color: '#052e16',
       weight: 8,
       opacity: 0.45,
       interactive: false
-    }).addTo(segmentsLayerGroup)
+    }).addTo(segGroup)
 
     const segLine = L.polyline(latlngs, {
       color: seg.color,
       weight: 5,
       opacity: 0.95
-    }).addTo(segmentsLayerGroup)
+    }).addTo(segGroup)
 
-    // Permitir cambiar el color de un tramo haciendo clic sobre él
-    segLine.on('click', (ev) => {
+    segLine.on('click', (ev: L.LeafletMouseEvent) => {
       L.DomEvent.stopPropagation(ev)
       segmentDifficulties.value[seg.index] = activeBrushDifficulty.value
       renderPath()
     })
   })
 
-  // Dibujar vértices
-  const latlngs = currentPath.value.map(pt => [pt[1], pt[0]])
+  const latlngs: L.LatLngTuple[] = currentPath.value.map(pt => [pt[1], pt[0]])
   latlngs.forEach((latlng, index) => {
     const segColor = index === 0
       ? '#10b981'
@@ -601,7 +642,7 @@ const renderPath = () => {
       weight: 2.5,
       opacity: 1,
       fillOpacity: 1
-    }).addTo(markersGroup)
+    }).addTo(markGroup)
   })
 }
 
@@ -609,45 +650,49 @@ const initAdminMap = () => {
   if (map) map.remove()
   segmentsLayerGroup = null
   markersGroup = null
-  
-  const center = [6.8168, -73.2687]
-  map = L.map('admin-route-map').setView(center, 15)
+
+  const center: L.LatLngTuple = [6.8168, -73.2687]
+  const mapInstance = L.map('admin-route-map').setView(center, 15)
+  map = mapInstance
+
   L.tileLayer('/map-cache/{z}/{x}/{y}.jpg', {
     maxZoom: 22,
     maxNativeZoom: 19
-  }).addTo(map)
+  }).addTo(mapInstance)
 
-  map.on('click', (e) => {
+  mapInstance.on('click', (e: L.LeafletMouseEvent) => {
     if (currentPath.value.length >= 1) {
       segmentDifficulties.value.push(activeBrushDifficulty.value)
     }
     currentPath.value.push([e.latlng.lng, e.latlng.lat])
     renderPath()
   })
-  
+
   renderPath()
-  
+
   if (currentPath.value.length > 0) {
-    const latlngs = currentPath.value.map(pt => [pt[1], pt[0]])
-    map.fitBounds(L.polyline(latlngs).getBounds(), { padding: [50, 50] })
+    const latlngs: L.LatLngTuple[] = currentPath.value.map(pt => [pt[1], pt[0]])
+    mapInstance.fitBounds(L.polyline(latlngs).getBounds(), { padding: [50, 50] })
   }
 }
 
-const openModal = async (item = null) => {
+const openModal = async (item: AdminRouteItem | null = null) => {
   if (item) {
-    const coords = Array.isArray(item.geometry?.coordinates) ? [...item.geometry.coordinates] : []
+    const coords: [number, number][] = Array.isArray(item.geometry?.coordinates)
+      ? [...item.geometry.coordinates]
+      : []
     currentPath.value = coords
     const rawSegs = item.geometry?.segments || item.segments || []
-    const loadedDiffs = []
+    const loadedDiffs: RouteDifficultyLevel[] = []
     for (let i = 0; i < Math.max(0, coords.length - 1); i++) {
-      loadedDiffs.push(rawSegs[i]?.difficulty || item.difficulty || 'Fácil')
+      loadedDiffs.push(normalizeLevel(rawSegs[i]?.difficulty || item.difficulty))
     }
     segmentDifficulties.value = loadedDiffs
     activeBrushDifficulty.value = loadedDiffs[loadedDiffs.length - 1] || item.difficulty || 'Fácil'
     form.value = {
       id: item.id,
       name: item.name,
-      description: item.description,
+      description: item.description || '',
       duration: computedDurationMinutes.value || item.duration || 5,
       difficulty: item.difficulty || 'Fácil',
       color: item.color || '#eab308'
@@ -657,12 +702,17 @@ const openModal = async (item = null) => {
     segmentDifficulties.value = []
     activeBrushDifficulty.value = 'Fácil'
     form.value = {
-      id: null, name: '', description: '', duration: 5, difficulty: 'Fácil', color: '#eab308'
+      id: null,
+      name: '',
+      description: '',
+      duration: 5,
+      difficulty: 'Fácil',
+      color: '#eab308'
     }
   }
   errors.value = {}
   showModal.value = true
-  
+
   await nextTick()
   initAdminMap()
 }
@@ -684,7 +734,7 @@ const clearPath = () => {
 
 const saveItem = async () => {
   errors.value = {}
-  
+
   if (!form.value.name || form.value.name.trim() === '') {
     errors.value.name = 'El nombre es obligatorio'
   }
@@ -721,32 +771,32 @@ const saveItem = async () => {
     saving.value = true
     const url = form.value.id ? `/api/routes/${form.value.id}` : '/api/routes'
     const method = form.value.id ? 'PUT' : 'POST'
-    
+
     const res = await apiFetch(url, {
       method,
       body: JSON.stringify(payload)
     })
     if (!res.ok) {
-      const errData = await res.json().catch(() => ({}))
+      const errData: { error?: string } = await res.json().catch(() => ({}))
       throw new Error(errData.error || 'Error al guardar')
     }
-    
+
     showModal.value = false
     loadData()
   } catch (err) {
-    alert(err.message || 'Error al guardar')
+    alert(err instanceof Error ? err.message : 'Error al guardar')
   } finally {
     saving.value = false
   }
 }
 
-const deleteItem = async (id) => {
+const deleteItem = async (id: number) => {
   if (!confirm('¿Estás seguro de eliminar esta ruta?')) return
   try {
     const res = await apiFetch(`/api/routes/${id}`, { method: 'DELETE' })
     if (!res.ok) throw new Error('Error al eliminar')
     loadData()
-  } catch (err) {
+  } catch {
     alert('Error al eliminar')
   }
 }

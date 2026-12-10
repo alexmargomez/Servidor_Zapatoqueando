@@ -2,7 +2,6 @@ import fs from 'fs';
 import path from 'path';
 import { StreetRepositoryPort } from '../ports/repositories/street-repository.port';
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires
 const osmtogeojson = require('osmtogeojson');
 
 export class SeedStreetsUseCase {

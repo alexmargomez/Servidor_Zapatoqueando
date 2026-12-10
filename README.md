@@ -50,15 +50,16 @@ Al ser *Open Source / Libre*, cualquier Alcaldía, oficina de turismo o emprende
 La plataforma está construida utilizando un ecosistema moderno Fullstack separando responsabilidades entre Frontend y Backend:
 
 ### Frontend (`frontend/`)
-- **[Vue.js 3 (Composition API)](https://vuejs.org/) & [Vue Router](https://router.vuejs.org/)** - Framework reactivo SPA para el mapa público y panel administrativo (`/admin`).
-- **[Vite](https://vitejs.dev/)** - Empaquetador y servidor de desarrollo ultra-rápido.
-- **[Tailwind CSS](https://tailwindcss.com/)** - Framework de estilos y utilidades CSS.
-- **[Leaflet](https://leafletjs.com/)** - Renderizado del mapa interactivo (OpenStreetMap).
+- **[TypeScript](https://www.typescriptlang.org/) (`vue-tsc`)** - Tipado estático completo en vistas, componentes (`<script setup lang="ts">`), enrutador y contratos de dominio (`src/types/models.ts`).
+- **[Vue.js 3 (Composition API)](https://vuejs.org/) & [Vue Router](https://router.vuejs.org/)** - Framework reactivo SPA para el mapa público, feed vertical de eventos y estación ejecutiva (`/admin`).
+- **[Vite](https://vitejs.dev/)** - Empaquetador y servidor de desarrollo de alta velocidad.
+- **[Tailwind CSS](https://tailwindcss.com/)** - Sistema de diseño y utilidades CSS.
+- **[Leaflet](https://leafletjs.com/)** - Motor cartográfico interactivo con guía peatonal integrada y caché de teselas.
 
 ### Backend (`src/` y `prisma/`)
 - **[TypeScript](https://www.typescriptlang.org/) & [Node.js](https://nodejs.org/) ([Express](https://expressjs.com/))** - API REST tipada estáticamente.
-- **Arquitectura Hexagonal (Puertos y Adaptadores — Vertical Slicing):** Organización modular bajo `src/modules/` (`users`, `places`, `posters`, `routes`, `streets`, `uploads`) separando estrictamente:
-  - `domain/`: Entidades (`UserEntity`, `PlaceEntity`, `PosterEntity`, `RouteEntity`, `StreetEntity`), Value Objects (`CoordinatesVO`, `UsernameVO`, `PosterTypeVO`, `RouteColorVO`) y Excepciones de Dominio.
+- **Arquitectura Hexagonal (Puertos y Adaptadores — Vertical Slicing):** Organización modular bajo `src/modules/` (`users`, `places`, `posters`, `routes`, `streets`, `uploads`, `dashboard`) separando estrictamente:
+  - `domain/`: Entidades (`UserEntity`, `PlaceEntity`, `PosterEntity`, `RouteEntity`, `StreetEntity`), Value Objects (`CoordinatesVO`, `UsernameVO`, `PosterTypeVO`, `RouteColorVO`, `TileCoordinateVO`) y Excepciones de Dominio.
   - `application/`: Casos de Uso (`UseCases`) y Puertos (`RepositoryPort`, `ServicePort`).
   - `infrastructure/`: Adaptadores de Prisma ORM, Controladores Express, DTOs y Rutas HTTP.
 - **[Prisma ORM](https://www.prisma.io/) & [PostgreSQL](https://www.postgresql.org/)** - Acceso tipado a datos y persistencia relacional (`prisma/schema.prisma`).
@@ -66,7 +67,7 @@ La plataforma está construida utilizando un ecosistema moderno Fullstack separa
 
 ### ¿Por qué existen dos archivos `package.json`?
 1. **`package.json` (Raíz — Backend / Servidor Node.js):** Contiene únicamente las dependencias del servidor (Express, Prisma ORM, JWT, Multer, Bcrypt, TypeScript, Jest) que se ejecutan en Node.js / Docker.
-2. **`frontend/package.json` (Carpeta `frontend/` — Cliente Web Vue 3):** Contiene las dependencias que corren en el navegador y el empaquetador Vite (Vue 3, Leaflet, Swiper, TailwindCSS). Su compilado estático se deposita en `public/` para que el contenedor de producción sea ligero y no requiera dependencias de compilación de UI.
+2. **`frontend/package.json` (Carpeta `frontend/` — Cliente Web Vue 3 + TypeScript):** Contiene las dependencias del cliente web, `vue-tsc` y el empaquetador Vite (Vue 3, TypeScript, Leaflet, TailwindCSS). Su compilado estático se deposita en `public/` para que el contenedor de producción sea ligero y no requiera dependencias de compilación de UI.
 
 ### Infraestructura
 - **[Docker & Docker Compose](https://www.docker.com/)** - Contenerización del servidor y base de datos PostgreSQL.
@@ -75,55 +76,71 @@ La plataforma está construida utilizando un ecosistema moderno Fullstack separa
 
 ```text
 Servidor_Zapatoqueando/
-├── frontend/                                # 🎨 FRONTEND (Vue 3 Composition API + Vite + Tailwind CSS + Leaflet)
+├── frontend/
+│   ├── tsconfig.json
+│   ├── vite.config.ts
 │   └── src/
-│       ├── main.js                          # Punto de entrada de la SPA Vue 3
-│       ├── App.vue                          # Layout raíz y enrutamiento de vistas
-│       ├── router/                          # Rutas públicas (/) y protegidas (/admin, /login)
+│       ├── main.ts
+│       ├── env.d.ts
+│       ├── App.vue
+│       ├── types/
+│       │   └── models.ts
+│       ├── router/
+│       │   └── index.ts
+│       ├── utils/
+│       │   └── api.ts
 │       ├── views/
-│       │   ├── HomeView.vue                 # Mapa interactivo, filtros por categoría y buscador en vivo
-│       │   ├── LoginView.vue                # Autenticación JWT para administradores
+│       │   ├── HomeView.vue
+│       │   ├── EventosView.vue
+│       │   ├── RutasView.vue
+│       │   ├── DescargarView.vue
 │       │   └── admin/
-│       │       ├── AdminLayout.vue          # Backoffice lateral para gestión territorial
-│       │       ├── PlacesManager.vue        # CRUD visual de lugares y comercios en el mapa
-│       │       ├── RoutesManager.vue        # Trazado y edición de rutas turísticas GeoJSON
-│       │       └── PostersManager.vue       # Gestión de anuncios y eventos destacados
-│       └── components/                      # Componentes reutilizables (Sliders, Modales, Tarjetas)
+│       │       ├── LoginView.vue
+│       │       ├── AdminLayout.vue
+│       │       ├── AdminDashboard.vue
+│       │       ├── AdminPlaces.vue
+│       │       ├── AdminRoutes.vue
+│       │       └── AdminPosters.vue
+│       └── components/
+│           ├── Navbar.vue
+│           └── Footer.vue
 │
-├── prisma/                                  # 🗄️ ESQUEMA PRISMA ORM
-│   └── schema.prisma                        # Modelos: User, Place, Route, Poster, Street
+├── prisma/
+│   └── schema.prisma
 │
-├── src/                                     # ⚙️ BACKEND HEXAGONAL (TypeScript + Express + Prisma ORM)
-│   ├── app.ts                               # Configuración de Express, seguridad (Helmet, Rate-Limit) y estáticos
-│   ├── server.ts                            # Bootstrap del servidor, seed de admin y calles OSM
-│   ├── shared/                              # 🏛️ NÚCLEO COMPARTIDO (Cross-Cutting Concerns)
+├── src/
+│   ├── app.ts
+│   ├── server.ts
+│   ├── shared/
 │   │   ├── domain/
-│   │   │   └── exceptions/domain.exception.ts # Excepción base tipada con statusCode HTTP
+│   │   │   └── exceptions/domain.exception.ts
 │   │   └── infrastructure/
 │   │       ├── database/
-│   │       │   ├── prisma.service.ts        # Cliente Prisma Singleton con resolución dinámica de DATABASE_URL
-│   │       │   └── migrate.ts               # Inicialización automática de tablas en PostgreSQL
+│   │       │   ├── prisma.service.ts
+│   │       │   └── migrate.ts
 │   │       └── http/
-│   │           ├── middlewares/             # Guardias JWT (auth.middleware.ts) y Multer (upload.middleware.ts)
-│   │           └── routes/api.routes.ts     # Enrutador maestro (/api/*)
-│   └── modules/                             # ⬢ MÓDULOS HEXAGONALES (Domain / Application / Infrastructure)
-│       ├── users/                           # Autenticación JWT, UsernameVO, UserRepositoryPort y PrismaUserRepository
-│       ├── places/                          # Lugares de interés, CoordinatesVO, PlaceEntity y CRUD casos de uso
-│       ├── posters/                         # Eventos y comercios destacados, PosterTypeVO y CRUD casos de uso
-│       ├── routes/                          # Rutas turísticas GeoJSON, RouteColorVO y CRUD casos de uso
-│       ├── streets/                         # Red vial OpenStreetMap (GetStreetsUseCase y SeedStreetsUseCase)
-│       └── uploads/                         # Almacenamiento de imágenes y caché local de tiles del mapa
+│   │           ├── middlewares/
+│   │           └── routes/api.routes.ts
+│   └── modules/
+│       ├── dashboard/
+│       ├── users/
+│       ├── places/
+│       ├── posters/
+│       ├── routes/
+│       ├── streets/
+│       └── uploads/
 │
-├── tests/                                   # 🧪 PRUEBAS UNITARIAS CENTRALIZADAS (Jest + ts-jest)
+├── tests/
 │   └── unit/
-│       ├── users/                           # username.vo.spec.ts, login-user y ensure-default-admin
-│       ├── places/                          # coordinates.vo.spec.ts y places.use-cases.spec.ts
-│       ├── posters/                         # poster-type.vo.spec.ts y posters.use-cases.spec.ts
-│       ├── routes/                          # route-color.vo.spec.ts y routes.use-cases.spec.ts
-│       ├── streets/                         # streets.use-cases.spec.ts
-│       └── uploads/                         # upload-image.use-case.spec.ts
+│       ├── dashboard/
+│       ├── users/
+│       ├── places/
+│       ├── posters/
+│       ├── routes/
+│       ├── streets/
+│       └── uploads/
 │
-└── public/                                  # 📦 Activos estáticos servidos por Express + uploads y map-cache
+└── public/
 ```
 
 ---

@@ -1,18 +1,13 @@
 <template>
   <div class="relative w-full h-screen h-dvh overflow-hidden bg-slate-100">
-    <!-- El Mapa Interactivo -->
     <div id="osm-map" class="absolute inset-0 w-full h-full z-0" @click="isSearchFocused = false"></div>
 
-    <!-- ===================================================================== -->
-    <!-- DESKTOP (>= md): PANEL EXPLORADOR LATERAL IZQUIERDO ESTILO PLATAFORMA -->
-    <!-- ===================================================================== -->
     <aside
       :class="[
         'hidden md:flex fixed top-16 bottom-0 left-0 z-[1008] bg-stone-50/97 backdrop-blur-2xl border-r border-slate-200/90 shadow-[10px_0_32px_rgba(5,46,22,0.10)] flex-col transition-all duration-300',
         isDesktopExplorerOpen ? 'w-[390px] xl:w-[420px]' : 'w-0 border-r-0'
       ]"
     >
-      <!-- Pestaña Lateral para Plegar / Desplegar el Explorador en Desktop -->
       <button
         @click="toggleDesktopExplorer"
         type="button"
@@ -23,9 +18,7 @@
       </button>
 
       <div v-show="isDesktopExplorerOpen" class="flex flex-col h-full w-full overflow-hidden">
-        <!-- Cabecera Fija del Explorador Desktop: Buscador + Filtros + Estado -->
         <div class="p-3.5 bg-white border-b border-slate-200/80 space-y-2.5 shrink-0">
-          <!-- Buscador Integrado -->
           <div class="relative">
             <div class="bg-stone-100/90 rounded-2xl border border-slate-200/90 flex items-center px-3.5 py-2 transition-all focus-within:bg-white focus-within:border-emerald-700 focus-within:ring-2 ring-emerald-700/15">
               <svg class="w-4 h-4 text-emerald-800/70 mr-2.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
@@ -49,7 +42,6 @@
             </div>
           </div>
 
-          <!-- Tira de Chips de Herramientas y Categorías -->
           <div class="flex flex-wrap items-center gap-1.5">
             <button
               @click="toggleBenefitsFilter"
@@ -106,7 +98,6 @@
             </button>
           </div>
 
-          <!-- Categorías Deslizables -->
           <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5">
             <button
               v-for="cat in categories"
@@ -125,7 +116,6 @@
             </button>
           </div>
 
-          <!-- Selector Desplegable de Planes Curados -->
           <div v-if="showPlansPicker" class="bg-stone-50 rounded-2xl border border-slate-200 p-2.5 space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-extrabold text-emerald-950">🧭 Recorridos sugeridos en 1 clic</span>
@@ -153,7 +143,6 @@
             </div>
           </div>
 
-          <!-- HUD de Guía Peatonal o Ruta Activa en Desktop -->
           <div v-if="activeGuide" class="bg-emerald-950 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center justify-between gap-2 border border-amber-400/50">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="w-5 h-5 rounded-full bg-amber-400 text-emerald-950 flex items-center justify-center text-[11px] font-black shrink-0">🧭</span>
@@ -187,7 +176,6 @@
             </div>
           </div>
 
-          <!-- Pestañas del Feed Explorador -->
           <div class="grid grid-cols-3 gap-1 bg-stone-100 p-1 rounded-xl border border-slate-200/70">
             <button
               @click="explorerTab = 'all'"
@@ -225,14 +213,12 @@
           </div>
         </div>
 
-        <!-- Lista Interactiva de Tarjetas del Explorador Desktop -->
         <div class="flex-1 overflow-y-auto p-3 space-y-2.5 hide-scrollbar">
           <div v-if="loading" class="py-12 flex flex-col items-center justify-center gap-2 text-slate-400">
             <div class="w-8 h-8 border-3 border-emerald-800 border-t-amber-400 rounded-full animate-spin"></div>
             <span class="text-xs font-bold">Sincronizando directorio...</span>
           </div>
 
-          <!-- Pestaña Agenda / Destacados -->
           <template v-else-if="explorerTab === 'highlights'">
             <router-link
               to="/eventos"
@@ -282,9 +268,7 @@
             </div>
           </template>
 
-          <!-- Pestañas Explorar / Cupones -->
           <template v-else>
-            <!-- Mini Tira de Destacados arriba cuando no hay filtro activo -->
             <div v-if="explorerTab === 'all' && !hasActiveFilter && posters.length > 0" class="pb-1">
               <div class="flex items-center justify-between mb-1.5 px-0.5">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">✨ Reels & Agenda hoy</span>
@@ -322,7 +306,6 @@
               <button @click="clearFilters" type="button" class="text-xs font-extrabold text-emerald-800 underline cursor-pointer">Restablecer filtros</button>
             </div>
 
-            <!-- Tarjetas Ricas estilo Airbnb / AllTrails sincronizadas con el Mapa -->
             <div
               v-for="place in (explorerTab === 'benefits' ? partnerPlacesWithOffers : explorerPlacesList)"
               :key="'exp-' + place.place_id"
@@ -387,14 +370,10 @@
       </div>
     </aside>
 
-    <!-- ===================================================================== -->
-    <!-- MÓVIL (< md): BUSCADOR COMPACTO SUPERIOR + CHIPS 1 FILA + HUD RUTA    -->
-    <!-- ===================================================================== -->
     <div
       style="margin-top: env(safe-area-inset-top, 0px);"
       class="md:hidden absolute top-[44px] left-2.5 right-2.5 z-[1000] pointer-events-none flex flex-col gap-1.5"
     >
-      <!-- Input de Búsqueda Móvil -->
       <div class="relative pointer-events-auto">
         <div class="bg-white/95 backdrop-blur-xl rounded-full shadow-[0_8px_24px_rgba(5,46,22,0.15)] border border-white/80 flex items-center px-3.5 py-1.5 transition-all focus-within:ring-2 ring-amber-400">
           <svg class="w-4 h-4 text-emerald-800/60 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
@@ -428,7 +407,6 @@
           </button>
         </div>
 
-        <!-- Dropdown de Resultados Rápidos Móvil -->
         <div
           v-if="isSearchFocused && searchQuery.trim().length > 0"
           class="absolute top-full left-0 right-0 mt-1.5 bg-white/96 backdrop-blur-xl rounded-2xl shadow-2xl border border-emerald-950/10 max-h-60 overflow-y-auto z-50 divide-y divide-slate-100"
@@ -452,7 +430,6 @@
         </div>
       </div>
 
-      <!-- Chips Móviles Deslizables en 1 Sola Fila -->
       <div v-show="showCategoryChips" class="flex flex-nowrap overflow-x-auto hide-scrollbar items-center gap-1.5 pointer-events-auto py-0.5">
         <button
           @click="toggleBenefitsFilter"
@@ -503,7 +480,6 @@
         </button>
       </div>
 
-      <!-- Selector Móvil de Planes 1 Clic -->
       <div v-if="showPlansPicker" class="bg-white/96 backdrop-blur-xl rounded-2xl shadow-xl border border-emerald-950/10 p-2.5 pointer-events-auto space-y-1.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-extrabold text-emerald-950">🧭 ¿Qué plan quieres hacer hoy?</span>
@@ -529,7 +505,6 @@
         </div>
       </div>
 
-      <!-- HUD Compacto Móvil (Guía o Ruta Activa) -->
       <div v-if="activeGuide || activeRouteBanner" class="flex flex-col gap-1.5 pointer-events-auto">
         <div v-if="activeGuide" class="bg-emerald-950/95 backdrop-blur-xl text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-lg flex items-center justify-between gap-2 border border-amber-400/50">
           <div class="flex items-center gap-1.5 min-w-0">
@@ -597,9 +572,6 @@
       </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MÓVIL (< md): PÍLDORA INFERIOR + BANDEJA INTERACTIVA (SIN MARQUEE)    -->
-    <!-- ===================================================================== -->
     <div
       v-if="route.path === '/' && !isMobileExplorerOpen && !selectedPlace && !selectedPoster"
       style="margin-bottom: env(safe-area-inset-bottom, 0px);"
@@ -618,7 +590,6 @@
       </button>
     </div>
 
-    <!-- Bandeja Deslizable Interactiva en Móvil (App Bottom Sheet) -->
     <transition name="slide-up">
       <div
         v-if="route.path === '/' && isMobileExplorerOpen"
@@ -628,7 +599,6 @@
           isMobileSheetTall ? 'h-[80dvh]' : 'h-[54dvh]'
         ]"
       >
-        <!-- Barra de Arrastre / Tamaño -->
         <div class="px-4 pt-2 pb-2 bg-white rounded-t-3xl border-b border-slate-200/80 shrink-0">
           <div class="w-full flex justify-center pb-1.5" @click="isMobileSheetTall = !isMobileSheetTall">
             <div class="w-10 h-1 rounded-full bg-slate-300 cursor-pointer"></div>
@@ -656,7 +626,6 @@
             </div>
           </div>
 
-          <!-- Pestañas de la Bandeja Móvil -->
           <div class="grid grid-cols-3 gap-1 bg-stone-100 p-1 rounded-xl mt-2">
             <button
               @click="explorerTab = 'all'"
@@ -691,7 +660,6 @@
           </div>
         </div>
 
-        <!-- Contenido Scrollable de la Bandeja Móvil -->
         <div class="flex-1 overflow-y-auto p-3 space-y-2.5 hide-scrollbar">
           <template v-if="explorerTab === 'highlights'">
             <router-link
@@ -765,9 +733,6 @@
       </div>
     </transition>
 
-    <!-- ===================================================================== -->
-    <!-- CONTROLES FLOTANTES DE GEOLOCALIZACIÓN GPS (INFERIOR DERECHA)         -->
-    <!-- ===================================================================== -->
     <div
       style="margin-bottom: env(safe-area-inset-bottom, 0px);"
       :class="[
@@ -820,7 +785,6 @@
       </button>
     </div>
 
-    <!-- Aviso Flotante de Geolocalización / Notificaciones -->
     <transition name="slide-fade">
       <div
         v-if="locationNotice"
@@ -832,15 +796,12 @@
       </div>
     </transition>
 
-    <!-- Panel Lateral Derecho (Detalles del Cartel / Publicidad) -->
     <transition name="slide-fade">
       <div v-if="selectedPoster" class="fixed inset-y-0 right-0 w-full md:w-[420px] bg-white shadow-2xl z-[9999] flex flex-col border-l border-slate-100">
-        <!-- Botón Cerrar -->
         <button @click="selectedPoster = null" type="button" class="absolute top-4 right-4 bg-emerald-950/70 backdrop-blur-md text-white p-2 rounded-full shadow-md hover:bg-emerald-950 transition-colors z-10 cursor-pointer">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
 
-        <!-- Imagen o Video Destacado del Cartel -->
         <div class="w-full h-52 sm:h-60 max-h-[34vh] relative shrink-0 overflow-hidden bg-slate-950 border-b border-slate-200">
           <video
             v-if="isPosterVideo(selectedPoster)"
@@ -858,7 +819,6 @@
           </span>
         </div>
 
-        <!-- Contenido Detallado -->
         <div class="flex-1 overflow-y-auto p-5 sm:p-6 flex flex-col gap-4 hide-scrollbar bg-stone-50">
           <h2 class="text-xl sm:text-2xl font-extrabold text-emerald-950 leading-tight">{{ selectedPoster.title }}</h2>
           
@@ -868,7 +828,6 @@
             </p>
           </div>
 
-          <!-- Botones de Acción -->
           <div class="mt-auto pt-4 flex flex-col sm:flex-row gap-2.5">
             <button 
               @click="openPosterDirections(selectedPoster)" 
@@ -890,20 +849,16 @@
       </div>
     </transition>
 
-    <!-- Panel Lateral Derecho (Ficha Comercial y Turística del Lugar) -->
     <transition name="slide-fade">
       <div v-if="selectedPlace" class="fixed inset-y-0 right-0 w-full md:w-[430px] bg-white shadow-2xl z-[9999] flex flex-col border-l border-slate-100">
-        <!-- Botón Cerrar -->
         <button @click="closePlaceDrawer" type="button" class="absolute top-4 right-4 bg-emerald-950/75 backdrop-blur-md text-white p-2 rounded-full shadow-md hover:bg-emerald-950 transition-colors z-10 cursor-pointer">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
 
-        <!-- Imagen Destacada del Lugar + Insignia de Comercio Aliado -->
         <div class="w-full h-44 sm:h-52 max-h-[28vh] relative shrink-0 overflow-hidden bg-slate-100 border-b border-slate-200">
           <img :src="selectedPlace.image_url || '/logo.png'" :alt="selectedPlace.name" class="w-full h-full object-cover object-center" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"></div>
 
-          <!-- Sello Superior Izquierdo: Comercio Aliado Oficial -->
           <div v-if="selectedPlace.is_partner || selectedPlace.offer_title" class="absolute top-3.5 left-4">
             <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-400 text-emerald-950 shadow-md flex items-center gap-1 border border-white/70">
               <span>🤝 Comercio Aliado Oficial</span>
@@ -926,7 +881,6 @@
           </div>
         </div>
 
-        <!-- Contenido Detallado Editorial y Comercial -->
         <div class="flex-1 overflow-y-auto p-5 sm:p-6 flex flex-col gap-3.5 hide-scrollbar bg-stone-50">
           <div class="flex items-start justify-between gap-2">
             <h2 class="text-xl sm:text-2xl font-extrabold text-emerald-950 leading-tight">{{ selectedPlace.name }}</h2>
@@ -945,7 +899,6 @@
             </button>
           </div>
 
-          <!-- Píldoras de Especialidad, Horario y Rango de Precio -->
           <div v-if="selectedPlace.specialty || selectedPlace.schedule || selectedPlace.price_range" class="flex flex-wrap gap-1.5">
             <span v-if="selectedPlace.specialty" class="inline-flex items-center gap-1 text-xs font-bold bg-amber-50 text-emerald-950 border border-amber-200/90 px-3 py-1 rounded-xl">
               ✨ {{ selectedPlace.specialty }}
@@ -958,7 +911,6 @@
             </span>
           </div>
 
-          <!-- Tarjeta Troquelada de Beneficio / Cupón Exclusivo Zapatoqueando -->
           <div
             v-if="selectedPlace.offer_title || selectedPlace.is_partner"
             class="bg-gradient-to-br from-amber-50 via-white to-amber-100/60 border-2 border-dashed border-amber-400 rounded-2xl p-4 shadow-xs space-y-2.5"
@@ -994,7 +946,6 @@
             </button>
           </div>
 
-          <!-- Dirección y Audio-Guía -->
           <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 flex items-center justify-between gap-2.5 shadow-2xs">
             <div class="flex items-start gap-2 min-w-0">
               <svg class="w-4 h-4 shrink-0 text-emerald-700 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
@@ -1019,7 +970,6 @@
             <p class="text-slate-600 text-sm leading-relaxed whitespace-pre-wrap">{{ selectedPlace.description }}</p>
           </div>
 
-          <!-- Sellar Pasaporte Turístico Zapatoca -->
           <div class="bg-white p-3.5 rounded-2xl border border-emerald-950/15 flex items-center justify-between gap-3 shadow-2xs">
             <div class="min-w-0">
               <div class="text-xs font-extrabold text-emerald-950 flex items-center gap-1.5">
@@ -1044,7 +994,6 @@
             </button>
           </div>
 
-          <!-- Botones Principales de Conversión (WhatsApp B2B + Guía en Mapa + Compartir) -->
           <div class="mt-auto pt-2 flex flex-col gap-2">
             <button
               v-if="selectedPlace.whatsapp || selectedPlace.is_partner || selectedPlace.offer_title"
@@ -1073,7 +1022,6 @@
               </button>
             </div>
 
-            <!-- CTA para que el dueño de un negocio aún no aliado quiera vincularse -->
             <button
               v-if="!selectedPlace.is_partner"
               @click="openPartnerApplyForPlace(selectedPlace)"
@@ -1087,11 +1035,9 @@
       </div>
     </transition>
 
-    <!-- Modal del Pasaporte Turístico Oficial Zapatoca -->
     <transition name="slide-up">
       <div v-if="showPassportModal" class="fixed inset-0 bg-emerald-950/65 backdrop-blur-xs z-[9999] flex items-center justify-center p-4">
         <div class="bg-stone-50 rounded-3xl shadow-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden border border-amber-300/70">
-          <!-- Cabecera Editorial del Pasaporte -->
           <div class="bg-emerald-950 text-white px-6 py-5 flex items-start justify-between gap-3 relative overflow-hidden">
             <div>
               <span class="text-[10px] font-black uppercase tracking-widest text-amber-400 block">República del Clima de Seda · Santander</span>
@@ -1108,7 +1054,6 @@
           </div>
 
           <div class="flex-1 overflow-y-auto p-5 space-y-4">
-            <!-- Barra de Progreso de Recompensas -->
             <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs space-y-2">
               <div class="flex justify-between items-center text-xs font-extrabold text-emerald-950">
                 <span>{{ passportLevel.badge }} {{ passportLevel.title }}</span>
@@ -1125,7 +1070,6 @@
               </p>
             </div>
 
-            <!-- Sellos Estampados -->
             <div>
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">💮 Mis Sellos Coleccionados ({{ passportStamps.length }})</h4>
               <div v-if="passportStamps.length === 0" class="bg-white p-4 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-500">
@@ -1146,7 +1090,6 @@
               </div>
             </div>
 
-            <!-- Beneficios Disponibles en Comercios Aliados -->
             <div>
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-2">🎁 Beneficios Activos en Comercios Aliados ({{ partnerPlacesWithOffers.length }})</h4>
               <div class="space-y-2">
@@ -1176,7 +1119,6 @@
       </div>
     </transition>
 
-    <!-- Modal B2B Express: "¿Tienes un negocio en Zapatoca? Vincúlate en 30 segundos" -->
     <transition name="slide-up">
       <div v-if="showPartnerApplyModal" class="fixed inset-0 bg-emerald-950/65 backdrop-blur-xs z-[9999] flex items-center justify-center p-4">
         <div class="bg-stone-50 rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden border border-amber-300/80">
@@ -1247,7 +1189,6 @@
       </div>
     </transition>
 
-    <!-- Portal para Modales y Paneles Flotantes (Eventos, Rutas, Descargar) -->
     <router-view v-slot="{ Component }">
       <transition name="slide-up" mode="out-in">
         <component :is="Component" />
@@ -1256,46 +1197,90 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted, nextTick, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import type {
+  DifficultyBreakdownItem,
+  PassportStamp,
+  PlaceItem,
+  PosterItem,
+  RouteGeoJsonFeature,
+  RouteSegmentItem,
+  RouteViewModel
+} from '../types/models'
 
-let routesLayer = null
-let activeRouteSegmentsLayer = null
-let guideLineLayer = null
-let planCircuitLayer = null
-let streetsLayer = null
-let markersLayer = null
-let zapatocaMarker = null
-let laFuenteMarker = null
-let userLocationMarker = null
-let userAccuracyCircle = null
-let geoWatchId = null
-let locationNoticeTimeout = null
-let liveClockInterval = null
-let zapatocaBounds = null
+interface UserCoordsState {
+  lat: number
+  lng: number
+  accuracy: number
+}
 
-let currentSelectedRouteId = null
-let currentSelectedRouteName = null
+interface ActiveGuideState {
+  targetLat: number
+  targetLng: number
+  targetName: string
+  fromGps: boolean
+  distanceLabel: string
+  walkingMinutes: number
+}
+
+interface CuratedPlanItem {
+  id: string
+  icon: string
+  shortTitle: string
+  title: string
+  subtitle: string
+  categories: string[]
+  enableTrails?: boolean
+}
+
+interface ActiveRouteBannerState {
+  id?: number | string
+  name: string
+  difficulty: string
+  color: string
+  distance_label: string
+  duration?: string | number | null
+  difficulty_breakdown: DifficultyBreakdownItem[]
+  startCoord: [number, number] | null
+}
+
+let routesLayer: L.LayerGroup | null = null
+let activeRouteSegmentsLayer: L.LayerGroup | null = null
+let guideLineLayer: L.LayerGroup | null = null
+let planCircuitLayer: L.Polyline | null = null
+let streetsLayer: L.GeoJSON | null = null
+let markersLayer: L.FeatureGroup | null = null
+let zapatocaMarker: L.Marker | null = null
+let laFuenteMarker: L.Marker | null = null
+let userLocationMarker: L.Marker | null = null
+let userAccuracyCircle: L.Circle | null = null
+let geoWatchId: number | null = null
+let locationNoticeTimeout: ReturnType<typeof setTimeout> | null = null
+let liveClockInterval: ReturnType<typeof setInterval> | null = null
+let zapatocaBounds: L.LatLngBounds | null = null
+
+let currentSelectedRouteId: number | string | null = null
+let currentSelectedRouteName: string | null = null
 
 const PARQUE_PRINCIPAL_COORDS = { lat: 6.816801, lng: -73.268689 }
-const DIFFICULTY_COLORS = {
+const DIFFICULTY_COLORS: Record<string, string> = {
   'Fácil': '#eab308',
   'Media': '#f97316',
   'Difícil': '#ea580c',
   'Experto': '#dc2626'
 }
 
-// El plugin leaflet-textpath requiere que L esté en window
+// leaflet-textpath requiere L expuesto en window antes de su importación.
 window.L = L
 import 'leaflet-textpath'
 
-delete L.Icon.Default.prototype._getIconUrl
+delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })._getIconUrl
 
-// Marcador diferenciado: los Comercios Aliados tienen halo dorado e insignia estrella
-const createMinimalDot = (colorHex, isPartner = false) => {
+const createMinimalDot = (colorHex: string, isPartner = false): L.DivIcon => {
   if (isPartner) {
     return L.divIcon({
       className: 'minimal-marker partner-marker',
@@ -1322,7 +1307,7 @@ const createMinimalDot = (colorHex, isPartner = false) => {
   })
 }
 
-const createUserLocationIcon = () => {
+const createUserLocationIcon = (): L.DivIcon => {
   return L.divIcon({
     className: 'user-gps-marker',
     html: `
@@ -1337,44 +1322,43 @@ const createUserLocationIcon = () => {
   })
 }
 
-const places = ref([])
-const posters = ref([])
-const allRoutesFeatures = ref([])
+const places = ref<PlaceItem[]>([])
+const posters = ref<PosterItem[]>([])
+const allRoutesFeatures = ref<RouteGeoJsonFeature[]>([])
 const loading = ref(true)
-const error = ref(null)
-const selectedPlace = ref(null)
-const selectedPoster = ref(null)
+const error = ref<string | null>(null)
+const selectedPlace = ref<PlaceItem | null>(null)
+const selectedPoster = ref<PosterItem | null>(null)
 const route = useRoute()
 const isDesktopExplorerOpen = ref(true)
 const isMobileExplorerOpen = ref(false)
 const isMobileSheetTall = ref(false)
 const explorerTab = ref('all')
-const placeMarkersById = new Map()
+const placeMarkersById = new Map<string, L.Marker>()
 const searchQuery = ref('')
 const isSearchFocused = ref(false)
 const showCategoryChips = ref(true)
-const searchInputRef = ref(null)
+const searchInputRef = ref<HTMLInputElement | null>(null)
 const isMapMoving = ref(false)
-const userCoords = ref(null)
+const userCoords = ref<UserCoordsState | null>(null)
 const isLocating = ref(false)
 const isTrackingLocation = ref(false)
 const isUserOutsideZapatoca = ref(false)
-const locationNotice = ref(null)
+const locationNotice = ref<string | null>(null)
 
-// Estados B2B2C: Filtros de Beneficios, Planes Curados, Senderos, Mi Plan, Pasaporte, Audio-Guía y Guía Peatonal
 const onlyWithBenefits = ref(false)
 const showPlansPicker = ref(false)
-const activeCuratedPlanId = ref(null)
+const activeCuratedPlanId = ref<string | null>(null)
 const showAllTrails = ref(false)
 const onlySavedPlan = ref(false)
-const savedPlaceIds = ref([])
-const passportStamps = ref([])
+const savedPlaceIds = ref<string[]>([])
+const passportStamps = ref<PassportStamp[]>([])
 const showPassportModal = ref(false)
 const showPartnerApplyModal = ref(false)
-const activeCouponTicketPlaceId = ref(null)
+const activeCouponTicketPlaceId = ref<string | null>(null)
 const liveClockLabel = ref('')
 const isSpeakingAudio = ref(false)
-const activeGuide = ref(null)
+const activeGuide = ref<ActiveGuideState | null>(null)
 
 const partnerApplyForm = ref({
   businessName: '',
@@ -1384,7 +1368,7 @@ const partnerApplyForm = ref({
   offerTitle: '10% de descuento mostrando la App Zapatoqueando'
 })
 
-const curatedPlans = [
+const curatedPlans: CuratedPlanItem[] = [
   {
     id: 'cafe-sabores',
     icon: '☕',
@@ -1424,7 +1408,7 @@ const activeCuratedPlan = computed(() => {
   return curatedPlans.find(p => p.id === activeCuratedPlanId.value) || null
 })
 
-let map = null
+let map: L.Map | null = null
 
 const updateLiveClock = () => {
   const now = new Date()
@@ -1446,11 +1430,21 @@ const loadLocalTouristState = () => {
   }
 }
 
-const isPlaceInPlan = (placeId) => {
+const isPlaceInPlan = (placeId?: string | number | null): boolean => {
   return savedPlaceIds.value.includes(String(placeId))
 }
 
-const toggleSavePlace = (place) => {
+const showLocationNotice = (msg: string, durationMs = 5000) => {
+  locationNotice.value = msg
+  if (locationNoticeTimeout) clearTimeout(locationNoticeTimeout)
+  if (durationMs > 0) {
+    locationNoticeTimeout = setTimeout(() => {
+      locationNotice.value = null
+    }, durationMs)
+  }
+}
+
+const toggleSavePlace = (place?: PlaceItem | null) => {
   if (!place) return
   const id = String(place.place_id)
   const idx = savedPlaceIds.value.indexOf(id)
@@ -1468,7 +1462,7 @@ const toggleSavePlace = (place) => {
   syncMarkersVisibility()
 }
 
-const hasPassportStamp = (placeId) => {
+const hasPassportStamp = (placeId?: string | number | null): boolean => {
   return passportStamps.value.some(s => String(s.place_id) === String(placeId))
 }
 
@@ -1506,7 +1500,7 @@ const partnerBenefitsCount = computed(() => {
   return partnerPlacesWithOffers.value.length
 })
 
-const trackPlaceMetric = async (placeId, type) => {
+const trackPlaceMetric = async (placeId: string, type: 'view' | 'whatsapp' | 'checkin') => {
   if (!placeId) return
   try {
     const res = await fetch(`/api/places/${encodeURIComponent(placeId)}/track`, {
@@ -1515,7 +1509,7 @@ const trackPlaceMetric = async (placeId, type) => {
       body: JSON.stringify({ type })
     })
     if (res.ok) {
-      const json = await res.json().catch(() => null)
+      const json: { data?: PlaceItem } | null = await res.json().catch(() => null)
       if (json?.data) {
         const idx = places.value.findIndex(p => String(p.place_id) === String(placeId))
         if (idx !== -1) {
@@ -1527,14 +1521,14 @@ const trackPlaceMetric = async (placeId, type) => {
       }
     }
   } catch {
-    // Silencioso si está offline
+    return
   }
 }
 
-const stampPlaceInPassport = (place) => {
+const stampPlaceInPassport = (place?: PlaceItem | null) => {
   if (!place || hasPassportStamp(place.place_id)) return
   const now = new Date()
-  const stamp = {
+  const stamp: PassportStamp = {
     place_id: String(place.place_id),
     name: place.name,
     category: place.category,
@@ -1547,7 +1541,7 @@ const stampPlaceInPassport = (place) => {
   showLocationNotice(`💮 ¡Sello de "${place.name}" añadido a tu Pasaporte Turístico!`, 4000)
 }
 
-const activateCouponInBox = (place) => {
+const activateCouponInBox = (place?: PlaceItem | null) => {
   if (!place) return
   updateLiveClock()
   activeCouponTicketPlaceId.value = place.place_id
@@ -1557,7 +1551,7 @@ const activateCouponInBox = (place) => {
   }
 }
 
-const contactPlaceWhatsApp = (place) => {
+const contactPlaceWhatsApp = (place?: PlaceItem | null) => {
   if (!place) return
   trackPlaceMetric(place.place_id, 'whatsapp')
   const rawPhone = String(place.whatsapp || '573000000000').replace(/[^0-9]/g, '')
@@ -1569,7 +1563,7 @@ const contactPlaceWhatsApp = (place) => {
   window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`, '_blank', 'noopener')
 }
 
-const toggleAudioGuide = (place) => {
+const toggleAudioGuide = (place?: PlaceItem | null) => {
   if (!('speechSynthesis' in window) || !place) {
     showLocationNotice('Tu navegador no soporta narración de voz.', 3500)
     return
@@ -1582,7 +1576,7 @@ const toggleAudioGuide = (place) => {
   window.speechSynthesis.cancel()
   const parts = [
     `${place.name}.`,
-    place.Category ? `Categoría: ${place.category}.` : '',
+    place.category ? `Categoría: ${place.category}.` : '',
     place.specialty ? `Especialidad recomendada: ${place.specialty}.` : '',
     place.description || '',
     place.offer_title ? `Beneficio exclusivo en Zapatoqueando: ${place.offer_title}.` : ''
@@ -1612,7 +1606,7 @@ const closePlaceDrawer = () => {
   selectedPlace.value = null
 }
 
-const openPartnerApplyForPlace = (place) => {
+const openPartnerApplyForPlace = (place?: PlaceItem | null) => {
   partnerApplyForm.value = {
     businessName: place?.name || '',
     category: place?.category || 'Restaurantes',
@@ -1631,37 +1625,26 @@ const submitPartnerApplication = () => {
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener')
 }
 
-const showLocationNotice = (msg, durationMs = 5000) => {
-  locationNotice.value = msg
-  if (locationNoticeTimeout) clearTimeout(locationNoticeTimeout)
-  if (durationMs > 0) {
-    locationNoticeTimeout = setTimeout(() => {
-      locationNotice.value = null
-    }, durationMs)
-  }
-}
-
-// Fórmula Haversine para calcular distancia en metros entre dos coordenadas
-const calculateDistanceMeters = (lat1, lng1, lat2, lng2) => {
-  const toRad = (deg) => (deg * Math.PI) / 180
-  const R = 6371000
+const calculateDistanceMeters = (lat1: number, lng1: number, lat2: number, lng2: number): number => {
+  const toRad = (deg: number) => (deg * Math.PI) / 180
+  const earthRadiusMeters = 6371000
   const dLat = toRad(lat2 - lat1)
   const dLng = toRad(lng2 - lng1)
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2)
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-  return R * c
+  return earthRadiusMeters * c
 }
 
-const formatDistanceFromMeters = (meters) => {
+const formatDistanceFromMeters = (meters: number): string => {
   if (!Number.isFinite(meters) || meters <= 0) return '0 m'
   if (meters < 1000) return `${Math.round(meters)} m`
   return `${(meters / 1000).toFixed(1)} km`
 }
 
-const getDistanceFromUser = (place) => {
-  if (!userCoords.value || !place?.location?.lat || !place?.location?.lng) return null
+const getDistanceFromUser = (place?: PlaceItem | null): string | null => {
+  if (!userCoords.value || place?.location?.lat === null || place?.location?.lat === undefined || place?.location?.lng === null || place?.location?.lng === undefined) return null
   const meters = calculateDistanceMeters(
     userCoords.value.lat,
     userCoords.value.lng,
@@ -1672,7 +1655,6 @@ const getDistanceFromUser = (place) => {
   return formatDistanceFromMeters(meters)
 }
 
-// Motor de Guía Peatonal Interna (Reemplazo 100% dentro de nuestro mapa a Google Maps)
 const clearGuideLine = () => {
   activeGuide.value = null
   if (guideLineLayer && map) {
@@ -1703,9 +1685,9 @@ const renderGuideLineOnMap = (shouldFitBounds = false) => {
     walkingMinutes
   }
 
-  guideLineLayer = L.layerGroup().addTo(map)
+  const group = L.layerGroup().addTo(map)
+  guideLineLayer = group
 
-  // Halo exterior oscuro para alto contraste sobre mapa satelital
   L.polyline(
     [
       [originLat, originLng],
@@ -1717,9 +1699,8 @@ const renderGuideLineOnMap = (shouldFitBounds = false) => {
       opacity: 0.75,
       lineCap: 'round'
     }
-  ).addTo(guideLineLayer)
+  ).addTo(group)
 
-  // Línea punteada ámbar de guía peatonal
   L.polyline(
     [
       [originLat, originLng],
@@ -1732,7 +1713,7 @@ const renderGuideLineOnMap = (shouldFitBounds = false) => {
       dashArray: '8, 10',
       lineCap: 'round'
     }
-  ).addTo(guideLineLayer)
+  ).addTo(group)
 
   if (!userCoords.value) {
     const originIcon = L.divIcon({
@@ -1741,7 +1722,7 @@ const renderGuideLineOnMap = (shouldFitBounds = false) => {
       iconSize: [110, 22],
       iconAnchor: [55, 11]
     })
-    L.marker([originLat, originLng], { icon: originIcon }).addTo(guideLineLayer)
+    L.marker([originLat, originLng], { icon: originIcon }).addTo(group)
   }
 
   if (shouldFitBounds) {
@@ -1749,11 +1730,11 @@ const renderGuideLineOnMap = (shouldFitBounds = false) => {
       [originLat, originLng],
       [targetLat, targetLng]
     ])
-    map.fitBounds(bounds, { padding: [70, 70], maxZoom: 18, duration: 1.0 })
+    map.fitBounds(bounds, { padding: [70, 70], maxZoom: 18 })
   }
 }
 
-const drawWalkingGuideTo = (targetLat, targetLng, targetName) => {
+const drawWalkingGuideTo = (targetLat: number | null | undefined, targetLng: number | null | undefined, targetName?: string) => {
   if (!Number.isFinite(Number(targetLat)) || !Number.isFinite(Number(targetLng))) return
   activeGuide.value = {
     targetLat: Number(targetLat),
@@ -1766,9 +1747,9 @@ const drawWalkingGuideTo = (targetLat, targetLng, targetName) => {
   renderGuideLineOnMap(true)
 }
 
-const updateUserMapLayers = (lat, lng, accuracy, shouldCenter = false) => {
+const updateUserMapLayers = (lat: number, lng: number, accuracy: number, shouldCenter = false) => {
   if (!map) return
-  const latLng = [lat, lng]
+  const latLng: L.LatLngTuple = [lat, lng]
   const radius = Math.min(Math.max(accuracy || 25, 10), 250)
 
   if (!userAccuracyCircle) {
@@ -1807,7 +1788,7 @@ const updateUserMapLayers = (lat, lng, accuracy, shouldCenter = false) => {
 
   if (shouldCenter) {
     if (outsideBounds) {
-      map.setMaxBounds(null)
+      map.setMaxBounds(undefined as unknown as L.LatLngBoundsExpression)
       map.setView(latLng, 15, { animate: false })
       const kmAway = (distToZapatoca / 1000).toFixed(1)
       showLocationNotice(
@@ -1818,6 +1799,33 @@ const updateUserMapLayers = (lat, lng, accuracy, shouldCenter = false) => {
       map.setView(latLng, Math.max(map.getZoom(), 17), { animate: true, duration: 0.6 })
       showLocationNotice('Ubicación GPS activa en tiempo real.', 3000)
     }
+  }
+}
+
+const stopUserLocation = () => {
+  if (geoWatchId !== null && 'geolocation' in navigator) {
+    navigator.geolocation.clearWatch(geoWatchId)
+    geoWatchId = null
+  }
+  isTrackingLocation.value = false
+  isLocating.value = false
+  userCoords.value = null
+  if (map) {
+    if (userLocationMarker) {
+      map.removeLayer(userLocationMarker)
+      userLocationMarker = null
+    }
+    if (userAccuracyCircle) {
+      map.removeLayer(userAccuracyCircle)
+      userAccuracyCircle = null
+    }
+    if (zapatocaBounds) {
+      map.setMaxBounds(zapatocaBounds)
+    }
+  }
+  isUserOutsideZapatoca.value = false
+  if (activeGuide.value) {
+    renderGuideLineOnMap(false)
   }
 }
 
@@ -1875,33 +1883,6 @@ const toggleUserLocation = () => {
   )
 }
 
-const stopUserLocation = () => {
-  if (geoWatchId !== null && 'geolocation' in navigator) {
-    navigator.geolocation.clearWatch(geoWatchId)
-    geoWatchId = null
-  }
-  isTrackingLocation.value = false
-  isLocating.value = false
-  userCoords.value = null
-  if (map) {
-    if (userLocationMarker) {
-      map.removeLayer(userLocationMarker)
-      userLocationMarker = null
-    }
-    if (userAccuracyCircle) {
-      map.removeLayer(userAccuracyCircle)
-      userAccuracyCircle = null
-    }
-    if (zapatocaBounds) {
-      map.setMaxBounds(zapatocaBounds)
-    }
-  }
-  isUserOutsideZapatoca.value = false
-  if (activeGuide.value) {
-    renderGuideLineOnMap(false)
-  }
-}
-
 const centerOnZapatoca = () => {
   if (!map) return
   map.setView([6.816801, -73.268689], 16, { animate: false })
@@ -1910,45 +1891,46 @@ const centerOnZapatoca = () => {
   }
 }
 
-const repeatedPosters = computed(() => {
+const repeatedPosters = computed<PosterItem[]>(() => {
   if (!posters.value || posters.value.length === 0) return []
   const list = posters.value
   const minItems = 6
   const repeats = Math.max(2, Math.ceil(minItems / list.length))
-  const result = []
+  const result: PosterItem[] = []
   for (let i = 0; i < repeats; i++) {
     result.push(...list)
   }
   return result
 })
 
-const getPosterImage = (poster) => {
+const getPosterImage = (poster?: PosterItem | null): string => {
   return poster?.imageurl || poster?.image_url || '/hero-bg.jpeg'
 }
 
-const isPosterVideo = (poster) => {
+const isPosterVideo = (poster?: PosterItem | null): boolean => {
   if (poster?.media_type === 'video') return true
   const clean = getPosterImage(poster).split('?')[0].trim().toLowerCase()
   return clean.endsWith('.mp4') || clean.endsWith('.webm') || clean.endsWith('.mov')
 }
 
-const openDirections = (place) => {
+const openDirections = (place?: PlaceItem | null) => {
   if (!place) return
   stopAudioGuide()
   selectedPlace.value = null
-  if (map && place.location && place.location.lat && place.location.lng) {
+  if (map && place.location && place.location.lat !== null && place.location.lng !== null) {
     drawWalkingGuideTo(place.location.lat, place.location.lng, place.name)
     setTimeout(() => {
       syncMarkersVisibility()
       if (markersLayer) {
         markersLayer.eachLayer((layer) => {
-          const ll = layer.getLatLng?.()
+          const markerLayer = layer as L.Marker
+          const ll = typeof markerLayer.getLatLng === 'function' ? markerLayer.getLatLng() : null
           if (
             ll &&
-            Math.abs(ll.lat - Number(place.location.lat)) < 0.00001 &&
-            Math.abs(ll.lng - Number(place.location.lng)) < 0.00001
+            Math.abs(ll.lat - Number(place.location?.lat)) < 0.00001 &&
+            Math.abs(ll.lng - Number(place.location?.lng)) < 0.00001
           ) {
-            layer.openPopup()
+            markerLayer.openPopup()
           }
         })
       }
@@ -1956,7 +1938,7 @@ const openDirections = (place) => {
   }
 }
 
-const openPosterDirections = (poster) => {
+const openPosterDirections = (poster?: PosterItem | null) => {
   if (!poster) return
   selectedPoster.value = null
 
@@ -1964,7 +1946,7 @@ const openPosterDirections = (poster) => {
     const exactPlace = places.value.find(
       p => String(p.place_id) === String(poster.linked_place_id)
     )
-    if (exactPlace && exactPlace.location?.lat && exactPlace.location?.lng) {
+    if (exactPlace && exactPlace.location?.lat !== null && exactPlace.location?.lat !== undefined && exactPlace.location?.lng !== null && exactPlace.location?.lng !== undefined) {
       openPlaceDrawer(exactPlace)
       drawWalkingGuideTo(exactPlace.location.lat, exactPlace.location.lng, exactPlace.name)
       return
@@ -1975,10 +1957,10 @@ const openPosterDirections = (poster) => {
   if (titleQuery) {
     const matchedPlace = places.value.find(
       p =>
-        (p.name && p.name.toLowerCase().includes(titleQuery)) ||
+        Boolean(p.name && p.name.toLowerCase().includes(titleQuery)) ||
         (titleQuery.includes((p.name || '').toLowerCase()) && (p.name || '').length > 3)
     )
-    if (matchedPlace && matchedPlace.location?.lat && matchedPlace.location?.lng) {
+    if (matchedPlace && matchedPlace.location?.lat !== null && matchedPlace.location?.lat !== undefined && matchedPlace.location?.lng !== null && matchedPlace.location?.lng !== undefined) {
       openPlaceDrawer(matchedPlace)
       drawWalkingGuideTo(matchedPlace.location.lat, matchedPlace.location.lng, matchedPlace.name)
       return
@@ -1989,7 +1971,7 @@ const openPosterDirections = (poster) => {
   }
 }
 
-const sharePlaceItem = async (place) => {
+const sharePlaceItem = async (place?: PlaceItem | null) => {
   if (!place) return
   const shareUrl = `${window.location.origin}/?place=${encodeURIComponent(place.place_id)}`
   const shareText = `📍 Mira "${place.name}" en Zapatoca (Zapatoqueando): ${place.offer_title ? '🎁 ' + place.offer_title : place.formatted_address || ''}`.trim()
@@ -1998,7 +1980,7 @@ const sharePlaceItem = async (place) => {
       await navigator.share({ title: place.name, text: shareText, url: shareUrl })
       return
     } catch {
-      // Fallback
+      void 0
     }
   }
   if (navigator.clipboard?.writeText) {
@@ -2007,13 +1989,13 @@ const sharePlaceItem = async (place) => {
       showLocationNotice('Enlace del lugar copiado al portapapeles.', 3500)
       return
     } catch {
-      // Fallback
+      void 0
     }
   }
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`, '_blank', 'noopener')
 }
 
-const sharePosterItem = async (poster) => {
+const sharePosterItem = async (poster?: PosterItem | null) => {
   if (!poster) return
   const shareUrl = window.location.origin
   const shareText = `✨ Mira "${poster.title}" en Zapatoca (Zapatoqueando): ${poster.description || ''}`.trim()
@@ -2022,22 +2004,22 @@ const sharePosterItem = async (poster) => {
       await navigator.share({ title: poster.title, text: shareText, url: shareUrl })
       return
     } catch {
-      // Fallback
+      void 0
     }
   }
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`, '_blank', 'noopener')
 }
 
-const searchResults = computed(() => {
+const searchResults = computed<PlaceItem[]>(() => {
   const q = searchQuery.value.trim().toLowerCase()
   if (!q) return []
   return places.value.filter(p => {
-    const matchName = p.name && p.name.toLowerCase().includes(q)
-    const matchCat = p.category && p.category.toLowerCase().includes(q)
-    const matchAddr = p.formatted_address && p.formatted_address.toLowerCase().includes(q)
-    const matchDesc = p.description && p.description.toLowerCase().includes(q)
-    const matchOffer = p.offer_title && p.offer_title.toLowerCase().includes(q)
-    const matchSpec = p.specialty && p.specialty.toLowerCase().includes(q)
+    const matchName = Boolean(p.name && p.name.toLowerCase().includes(q))
+    const matchCat = Boolean(p.category && p.category.toLowerCase().includes(q))
+    const matchAddr = Boolean(p.formatted_address && p.formatted_address.toLowerCase().includes(q))
+    const matchDesc = Boolean(p.description && p.description.toLowerCase().includes(q))
+    const matchOffer = Boolean(p.offer_title && p.offer_title.toLowerCase().includes(q))
+    const matchSpec = Boolean(p.specialty && p.specialty.toLowerCase().includes(q))
     return matchName || matchCat || matchAddr || matchDesc || matchOffer || matchSpec
   }).slice(0, 8)
 })
@@ -2048,7 +2030,7 @@ const onSearchInput = () => {
   syncMarkersVisibility()
 }
 
-const openPlaceDrawer = (place) => {
+const openPlaceDrawer = (place?: PlaceItem | null) => {
   if (!place) return
   stopAudioGuide()
   activeCouponTicketPlaceId.value = null
@@ -2057,7 +2039,15 @@ const openPlaceDrawer = (place) => {
   trackPlaceMetric(place.place_id, 'view')
 }
 
-const selectSearchResult = (place) => {
+const focusPlace = (place?: PlaceItem | null) => {
+  if (map && place?.location && place.location.lat !== null && place.location.lng !== null) {
+    map.flyTo([place.location.lat, place.location.lng], 17, {
+      duration: 1.5
+    })
+  }
+}
+
+const selectSearchResult = (place: PlaceItem) => {
   isSearchFocused.value = false
   openPlaceDrawer(place)
   focusPlace(place)
@@ -2075,7 +2065,7 @@ const clearFilters = () => {
   syncMarkersVisibility()
 }
 
-const setMobileExplorer = (open) => {
+const setMobileExplorer = (open: boolean) => {
   isMobileExplorerOpen.value = Boolean(open)
   if (!open) {
     isMobileSheetTall.value = false
@@ -2085,8 +2075,9 @@ const setMobileExplorer = (open) => {
   )
 }
 
-const handleMobileExplorerSetEvent = (e) => {
-  setMobileExplorer(Boolean(e?.detail?.open))
+const handleMobileExplorerSetEvent = (e: Event) => {
+  const customEvent = e as CustomEvent<{ open?: boolean }>
+  setMobileExplorer(Boolean(customEvent?.detail?.open))
 }
 
 const toggleDesktopExplorer = () => {
@@ -2105,9 +2096,9 @@ watch(() => route.path, (newPath) => {
   }
 })
 
-const activeCategories = ref([])
-const activeRouteBanner = ref(null)
-const routeNearbyPlaces = ref([])
+const activeCategories = ref<string[]>([])
+const activeRouteBanner = ref<ActiveRouteBannerState | null>(null)
+const routeNearbyPlaces = ref<PlaceItem[]>([])
 const showRouteStops = ref(false)
 
 const categories = [
@@ -2119,34 +2110,34 @@ const categories = [
   { name: 'Puntos de interés', icon: '⭐', color: '#64748b' }
 ]
 
-const getCategoryCount = (catName) => {
+const getCategoryCount = (catName: string): number => {
   return places.value.filter(p => p.category === catName).length
 }
 
-const filterPlacePredicates = (p) => {
+const filterPlacePredicates = (p: PlaceItem): boolean => {
   const q = searchQuery.value.trim().toLowerCase()
-  const matchesCategory = activeCategories.value.length === 0 || activeCategories.value.includes(p.category)
+  const matchesCategory = activeCategories.value.length === 0 || activeCategories.value.includes(p.category || '')
   const matchesBenefits = !onlyWithBenefits.value || Boolean(p.is_partner || p.offer_title)
   const matchesSavedPlan = !onlySavedPlan.value || isPlaceInPlan(p.place_id)
   const matchesCuratedPlan =
     !activeCuratedPlan.value ||
-    activeCuratedPlan.value.categories.includes(p.category) ||
+    activeCuratedPlan.value.categories.includes(p.category || '') ||
     Boolean(p.is_partner)
   const matchesQuery = !q || (
-    (p.name && p.name.toLowerCase().includes(q)) ||
-    (p.category && p.category.toLowerCase().includes(q)) ||
-    (p.formatted_address && p.formatted_address.toLowerCase().includes(q)) ||
-    (p.description && p.description.toLowerCase().includes(q)) ||
-    (p.offer_title && p.offer_title.toLowerCase().includes(q)) ||
-    (p.specialty && p.specialty.toLowerCase().includes(q))
+    Boolean(p.name && p.name.toLowerCase().includes(q)) ||
+    Boolean(p.category && p.category.toLowerCase().includes(q)) ||
+    Boolean(p.formatted_address && p.formatted_address.toLowerCase().includes(q)) ||
+    Boolean(p.description && p.description.toLowerCase().includes(q)) ||
+    Boolean(p.offer_title && p.offer_title.toLowerCase().includes(q)) ||
+    Boolean(p.specialty && p.specialty.toLowerCase().includes(q))
   )
   return matchesCategory && matchesBenefits && matchesSavedPlan && matchesCuratedPlan && matchesQuery
 }
 
-const explorerPlacesList = computed(() => {
+const explorerPlacesList = computed<PlaceItem[]>(() => {
   const filtered = places.value.filter(filterPlacePredicates)
   return [...filtered].sort((a, b) => {
-    if (userCoords.value && a.location?.lat && b.location?.lat) {
+    if (userCoords.value && a.location?.lat !== null && a.location?.lat !== undefined && b.location?.lat !== null && b.location?.lat !== undefined) {
       const distA = calculateDistanceMeters(
         userCoords.value.lat,
         userCoords.value.lng,
@@ -2171,21 +2162,21 @@ const filteredPlacesCount = computed(() => {
   return explorerPlacesList.value.length
 })
 
-const previewPlaceOnMap = (place) => {
+const previewPlaceOnMap = (place?: PlaceItem | null) => {
   if (!map || !place?.place_id) return
   const marker = placeMarkersById.get(String(place.place_id))
-  if (marker && map.hasLayer(markersLayer)) {
+  if (marker && markersLayer && map.hasLayer(markersLayer)) {
     marker.openPopup()
   }
 }
 
-const selectExplorerPlace = (place) => {
+const selectExplorerPlace = (place?: PlaceItem | null) => {
   if (!place) return
   openPlaceDrawer(place)
   focusPlace(place)
 }
 
-const trackRouteMetric = (routeId, metric = 'view') => {
+const trackRouteMetric = (routeId: number | string | null | undefined, metric: 'view' | 'start' = 'view') => {
   const numericId = Number(routeId)
   if (!Number.isInteger(numericId) || numericId <= 0) return
   fetch(`/api/routes/${numericId}/track`, {
@@ -2223,7 +2214,7 @@ const toggleOnlySavedPlan = () => {
   }
 }
 
-const selectCuratedPlan = (planId) => {
+const selectCuratedPlan = (planId: string) => {
   activeCuratedPlanId.value = activeCuratedPlanId.value === planId ? null : planId
   showPlansPicker.value = false
   const chosen = curatedPlans.find(p => p.id === activeCuratedPlanId.value)
@@ -2257,7 +2248,7 @@ const syncMarkersVisibility = () => {
   }
 }
 
-const toggleCategory = (category) => {
+const toggleCategory = (category: string) => {
   const index = activeCategories.value.indexOf(category)
   if (index === -1) {
     activeCategories.value.push(category)
@@ -2271,22 +2262,22 @@ const toggleCategory = (category) => {
   }
 }
 
-const getCategoryColor = (category) => {
+const getCategoryColor = (category?: string): string => {
   const cat = categories.find(c => c.name === category)
   return cat ? cat.color : '#eab308'
 }
 
-window.openPlaceSidebar = (placeId) => {
+window.openPlaceSidebar = (placeId: string | number) => {
   const found = places.value.find(p => String(p.place_id) === String(placeId))
   if (found) {
     openPlaceDrawer(found)
-    if (map && found.location) {
+    if (map && found.location && found.location.lat !== null && found.location.lng !== null) {
       map.panTo([found.location.lat, found.location.lng], { animate: true, duration: 1 })
     }
   }
 }
 
-const escapeHtml = (value) => {
+const escapeHtml = (value: unknown): string => {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -2295,16 +2286,16 @@ const escapeHtml = (value) => {
     .replace(/'/g, '&#39;')
 }
 
-const renderPlanCircuitLine = (filteredPlaces) => {
+const renderPlanCircuitLine = (filteredPlaces: PlaceItem[]) => {
   if (planCircuitLayer && map) {
     map.removeLayer(planCircuitLayer)
     planCircuitLayer = null
   }
   if (!map || (!onlySavedPlan.value && !activeCuratedPlanId.value)) return
-  const validCoords = filteredPlaces
+  const validCoords: L.LatLngTuple[] = filteredPlaces
     .filter(p => p.location && Number.isFinite(Number(p.location.lat)) && Number.isFinite(Number(p.location.lng)))
     .slice(0, 8)
-    .map(p => [Number(p.location.lat), Number(p.location.lng)])
+    .map((p): L.LatLngTuple => [Number(p.location?.lat), Number(p.location?.lng)])
   if (validCoords.length < 2) return
 
   planCircuitLayer = L.polyline(validCoords, {
@@ -2316,22 +2307,22 @@ const renderPlanCircuitLine = (filteredPlaces) => {
 }
 
 const updateMarkers = () => {
-  if (markersLayer) {
-    markersLayer.clearLayers()
-  }
+  if (!markersLayer) return
+  const targetMarkersLayer = markersLayer
+  targetMarkersLayer.clearLayers()
   placeMarkersById.clear()
 
   const filteredPlaces = places.value.filter(filterPlacePredicates)
   renderPlanCircuitLine(filteredPlaces)
 
   filteredPlaces.forEach(place => {
-    if (place.location && place.location.lat && place.location.lng) {
+    if (place.location && place.location.lat !== null && place.location.lng !== null) {
       const markerColor = getCategoryColor(place.category)
       const isPartner = Boolean(place.is_partner || place.offer_title)
       const marker = L.marker([place.location.lat, place.location.lng], {
         icon: createMinimalDot(markerColor, isPartner),
         zIndexOffset: isPartner ? 300 : 0
-      }).addTo(markersLayer)
+      }).addTo(targetMarkersLayer)
 
       placeMarkersById.set(String(place.place_id), marker)
 
@@ -2359,17 +2350,33 @@ const updateMarkers = () => {
         offset: [0, -5]
       })
 
-      marker.on('mouseover', function () {
-        this.openPopup()
+      marker.on('mouseover', () => {
+        marker.openPopup()
       })
-      marker.on('mouseout', function () {
-        this.closePopup()
+      marker.on('mouseout', () => {
+        marker.closePopup()
       })
       marker.on('click', () => {
-        window.openPlaceSidebar(place.place_id)
+        window.openPlaceSidebar?.(place.place_id)
       })
     }
   })
+}
+
+interface PatchedGridLayerPrototype {
+  _patchedEdgeBuffer?: boolean
+  _getTiledPixelBounds: (center: L.LatLngExpression, zoom?: number, tileZoom?: number) => L.Bounds
+}
+
+type StreetPolylineLayer = L.Polyline & {
+  setText?: (
+    text: string,
+    options: {
+      center?: boolean
+      offset?: number
+      attributes?: Record<string, string>
+    }
+  ) => void
 }
 
 const initMap = () => {
@@ -2383,14 +2390,20 @@ const initMap = () => {
   )
   zapatocaBounds = bounds
 
-  if (!L.GridLayer.prototype._patchedEdgeBuffer) {
-    const originalGetBounds = L.GridLayer.prototype._getTiledPixelBounds
+  const gridProto = L.GridLayer.prototype as unknown as PatchedGridLayerPrototype
+  if (!gridProto._patchedEdgeBuffer) {
+    const originalGetBounds = gridProto._getTiledPixelBounds
     L.GridLayer.include({
       _patchedEdgeBuffer: true,
-      _getTiledPixelBounds: function(center, zoom, tileZoom) {
+      _getTiledPixelBounds: function (
+        this: L.GridLayer & { options: L.GridLayerOptions & { edgeBufferTiles?: number } },
+        center: L.LatLngExpression,
+        zoom?: number,
+        tileZoom?: number
+      ) {
         let pixelBounds = originalGetBounds.call(this, center, zoom, tileZoom)
         const edgeBufferTiles = this.options.edgeBufferTiles || 0
-        if (edgeBufferTiles > 0) {
+        if (edgeBufferTiles > 0 && pixelBounds.min && pixelBounds.max) {
           const pixelEdgeBuffer = this.getTileSize().multiplyBy(edgeBufferTiles)
           pixelBounds = new L.Bounds(
             pixelBounds.min.subtract(pixelEdgeBuffer),
@@ -2402,7 +2415,7 @@ const initMap = () => {
     })
   }
 
-  map = L.map('osm-map', {
+  const mapInstance = L.map('osm-map', {
     zoomControl: false,
     maxBounds: bounds,
     maxBoundsViscosity: 0.8,
@@ -2412,10 +2425,11 @@ const initMap = () => {
     zoomAnimation: true,
     markerZoomAnimation: true
   }).setView([6.816801, -73.268689], 15)
+  map = mapInstance
 
   L.control.zoom({
     position: 'topright'
-  }).addTo(map)
+  }).addTo(mapInstance)
 
   L.tileLayer('/map-cache/{z}/{x}/{y}.jpg', {
     maxZoom: 22,
@@ -2425,18 +2439,18 @@ const initMap = () => {
     edgeBufferTiles: 1,
     updateWhenIdle: true,
     updateWhenZooming: false
-  }).addTo(map)
+  } as L.TileLayerOptions & { edgeBufferTiles: number }).addTo(mapInstance)
 
-  map.on('movestart', () => {
+  mapInstance.on('movestart', () => {
     isMapMoving.value = true
   })
-  map.on('moveend', () => {
+  mapInstance.on('moveend', () => {
     isMapMoving.value = false
   })
 
   markersLayer = L.featureGroup()
-  if (map.getZoom() >= 16 || hasActiveFilter.value) {
-    markersLayer.addTo(map)
+  if (mapInstance.getZoom() >= 16 || hasActiveFilter.value) {
+    markersLayer.addTo(mapInstance)
   }
 
   const customIcon = L.divIcon({
@@ -2445,13 +2459,13 @@ const initMap = () => {
              <div style="font-size: 28px; line-height: 1; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">📍</div>
              <div style="background-color: rgba(255,255,255,0.95); color: #052e16; padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 12px; margin-top: 2px; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,0.3);">Zapatoca</div>
            </div>`,
-    iconSize: [80, 60], 
+    iconSize: [80, 60],
     iconAnchor: [40, 30]
   })
   zapatocaMarker = L.marker([6.816801, -73.268689], { icon: customIcon })
-  
+
   zapatocaMarker.on('click', () => {
-    map.setView([6.816801, -73.268689], 16, { animate: true, duration: 1 })
+    map?.setView([6.816801, -73.268689], 16, { animate: true, duration: 1 })
   })
 
   const laFuenteIcon = L.divIcon({
@@ -2464,28 +2478,32 @@ const initMap = () => {
     iconAnchor: [40, 30]
   })
   laFuenteMarker = L.marker([6.7075, -73.2804], { icon: laFuenteIcon })
-  
+
   laFuenteMarker.on('click', () => {
-    map.setView([6.7075, -73.2804], 16, { animate: true, duration: 1 })
+    map?.setView([6.7075, -73.2804], 16, { animate: true, duration: 1 })
   })
 
-  if (map.getZoom() < 16 && !hasActiveFilter.value) {
-    zapatocaMarker.addTo(map)
-    laFuenteMarker.addTo(map)
+  if (mapInstance.getZoom() < 16 && !hasActiveFilter.value) {
+    zapatocaMarker.addTo(mapInstance)
+    laFuenteMarker.addTo(mapInstance)
   }
 
-  map.on('zoomend', () => {
+  mapInstance.on('zoomend', () => {
+    if (!map) return
     const zoom = map.getZoom()
     const mapContainer = document.getElementById('osm-map')
-    
+
     if (streetsLayer) {
       streetsLayer.eachLayer(layer => {
-        layer.setStyle({
-          weight: zoom >= 17 ? 4 : (zoom >= 15 ? 2 : 1)
-        })
+        const pathLayer = layer as L.Path
+        if (typeof pathLayer.setStyle === 'function') {
+          pathLayer.setStyle({
+            weight: zoom >= 17 ? 4 : (zoom >= 15 ? 2 : 1)
+          })
+        }
       })
     }
-    
+
     syncMarkersVisibility()
 
     if (mapContainer) {
@@ -2507,12 +2525,8 @@ const addMarkers = () => {
   updateMarkers()
 }
 
-const focusPlace = (place) => {
-  if (map && place.location && place.location.lat && place.location.lng) {
-    map.flyTo([place.location.lat, place.location.lng], 17, {
-      duration: 1.5
-    })
-  }
+const isLatLngPoint = (pt: unknown): pt is L.LatLng => {
+  return Boolean(pt && typeof pt === 'object' && 'lat' in pt && 'lng' in pt)
 }
 
 const loadStreets = async () => {
@@ -2521,9 +2535,9 @@ const loadStreets = async () => {
     const response = await fetch('/api/streets')
     const data = await response.json()
 
-    if (data.type === 'FeatureCollection' && data.features.length > 0) {
+    if (data.type === 'FeatureCollection' && Array.isArray(data.features) && data.features.length > 0) {
       streetsLayer = L.geoJSON(data, {
-        style: function () {
+        style: () => {
           const currentZoom = map ? map.getZoom() : 17
           return {
             color: '#e5e7eb',
@@ -2533,12 +2547,14 @@ const loadStreets = async () => {
         }
       }).addTo(map)
 
-      streetsLayer.eachLayer((layer) => {
-        if (layer.feature && layer.feature.properties && layer.feature.properties.name) {
+      streetsLayer.eachLayer((rawLayer) => {
+        const layer = rawLayer as StreetPolylineLayer
+        const streetName = layer.feature?.properties?.name
+        if (streetName) {
           if (typeof layer.getLatLngs === 'function') {
-            let latlngs = layer.getLatLngs()
-            const reverseSegment = (pts) => {
-              if (pts.length > 0 && pts[0].lat !== undefined) {
+            const latlngs = layer.getLatLngs()
+            const reverseSegment = (pts: L.LatLng[]) => {
+              if (pts.length > 0 && isLatLngPoint(pts[0])) {
                 const start = pts[0]
                 const end = pts[pts.length - 1]
                 if (start.lng > end.lng || (start.lng === end.lng && start.lat > end.lat)) {
@@ -2546,18 +2562,22 @@ const loadStreets = async () => {
                 }
               }
             }
-            if (latlngs.length > 0) {
-              if (latlngs[0].lat !== undefined) {
-                reverseSegment(latlngs)
+            if (Array.isArray(latlngs) && latlngs.length > 0) {
+              if (isLatLngPoint(latlngs[0])) {
+                reverseSegment(latlngs as L.LatLng[])
               } else {
-                latlngs.forEach(segment => reverseSegment(segment))
+                (latlngs as L.LatLng[][]).forEach(segment => {
+                  if (Array.isArray(segment)) {
+                    reverseSegment(segment)
+                  }
+                })
               }
               layer.setLatLngs(latlngs)
             }
           }
 
           if (typeof layer.setText === 'function') {
-            layer.setText(layer.feature.properties.name, {
+            layer.setText(streetName, {
               center: true,
               offset: 3,
               attributes: {
@@ -2567,7 +2587,7 @@ const loadStreets = async () => {
           }
         }
       })
-      
+
       const mapEl = document.getElementById('osm-map')
       if (map && mapEl && map.getZoom() < 16) {
         mapEl.classList.add('map-zoomed-out')
@@ -2578,7 +2598,6 @@ const loadStreets = async () => {
   }
 }
 
-// Renderizado Multicolor Tramo por Tramo de Senderos Ecológicos
 const clearActiveRouteSegmentsLayer = () => {
   if (activeRouteSegmentsLayer && map) {
     map.removeLayer(activeRouteSegmentsLayer)
@@ -2586,7 +2605,12 @@ const clearActiveRouteSegmentsLayer = () => {
   }
 }
 
-const drawMultiColorRouteFeature = (coords, segments, routeName, targetLayerGroup) => {
+const drawMultiColorRouteFeature = (
+  coords: [number, number][],
+  segments: RouteSegmentItem[] | undefined,
+  routeName: string | undefined,
+  targetLayerGroup: L.LayerGroup | null
+) => {
   if (!Array.isArray(coords) || coords.length < 2 || !targetLayerGroup) return
   for (let i = 0; i < coords.length - 1; i++) {
     const [lng1, lat1] = coords[i]
@@ -2596,7 +2620,6 @@ const drawMultiColorRouteFeature = (coords, segments, routeName, targetLayerGrou
     const segColor = segMeta?.color || DIFFICULTY_COLORS[segDiff] || '#eab308'
     const segMeters = calculateDistanceMeters(lat1, lng1, lat2, lng2)
 
-    // Casing oscuro para legibilidad de montaña
     L.polyline(
       [
         [lat1, lng1],
@@ -2611,7 +2634,6 @@ const drawMultiColorRouteFeature = (coords, segments, routeName, targetLayerGrou
       }
     ).addTo(targetLayerGroup)
 
-    // Línea del color de dificultad del tramo
     const segLine = L.polyline(
       [
         [lat1, lng1],
@@ -2636,20 +2658,21 @@ const drawMultiColorRouteFeature = (coords, segments, routeName, targetLayerGrou
 const renderAllTrailsInMap = () => {
   clearActiveRouteSegmentsLayer()
   if (!map) return
-  activeRouteSegmentsLayer = L.layerGroup().addTo(map)
+  const layerGroup = L.layerGroup().addTo(map)
+  activeRouteSegmentsLayer = layerGroup
 
   if (currentSelectedRouteId || currentSelectedRouteName) {
     const feature = allRoutesFeatures.value.find(f => {
-      const props = f.properties || {}
+      const props = f.properties
       return (
-        (currentSelectedRouteId && props.id === currentSelectedRouteId) ||
-        (currentSelectedRouteName && props.name === currentSelectedRouteName)
+        (currentSelectedRouteId && props?.id === currentSelectedRouteId) ||
+        (currentSelectedRouteName && props?.name === currentSelectedRouteName)
       )
     })
     if (feature) {
       const coords = feature.geometry?.coordinates || []
       const segments = feature.properties?.segments || feature.geometry?.segments || []
-      drawMultiColorRouteFeature(coords, segments, feature.properties?.name, activeRouteSegmentsLayer)
+      drawMultiColorRouteFeature(coords, segments, feature.properties?.name, layerGroup)
       return
     }
   }
@@ -2658,12 +2681,12 @@ const renderAllTrailsInMap = () => {
     allRoutesFeatures.value.forEach(f => {
       const coords = f.geometry?.coordinates || []
       const segments = f.properties?.segments || f.geometry?.segments || []
-      drawMultiColorRouteFeature(coords, segments, f.properties?.name, activeRouteSegmentsLayer)
+      drawMultiColorRouteFeature(coords, segments, f.properties?.name, layerGroup)
     })
   }
 }
 
-const applyRoutesGeoJson = (data) => {
+const applyRoutesGeoJson = (data: { type?: string; features?: RouteGeoJsonFeature[] }) => {
   if (!map || data?.type !== 'FeatureCollection') return
   allRoutesFeatures.value = Array.isArray(data.features) ? data.features : []
   if (routesLayer) {
@@ -2673,11 +2696,16 @@ const applyRoutesGeoJson = (data) => {
   renderAllTrailsInMap()
 }
 
+let realtimeSyncInterval: ReturnType<typeof setInterval> | null = null
+let lastPlacesSnapshot = ''
+let lastPostersSnapshot = ''
+let lastRoutesSnapshot = ''
+
 const loadRoutes = async () => {
   if (!map) return
   try {
     const response = await fetch('/api/routes', { cache: 'no-store' })
-    const data = await response.json()
+    const data: { type?: string; features?: RouteGeoJsonFeature[] } = await response.json()
     lastRoutesSnapshot = JSON.stringify(data.features || [])
     applyRoutesGeoJson(data)
   } catch (err) {
@@ -2692,12 +2720,12 @@ const loadBoundary = async () => {
     if (!response.ok) throw new Error('No boundary data found')
     const data = await response.json()
 
-    if (map && data.type === 'FeatureCollection' && data.features.length > 0) {
+    if (map && data.type === 'FeatureCollection' && Array.isArray(data.features) && data.features.length > 0) {
       L.geoJSON(data, {
-        filter: function(feature) {
+        filter: (feature) => {
           return feature.geometry.type !== 'Point' && feature.geometry.type !== 'MultiPoint'
         },
-        style: function () {
+        style: () => {
           return {
             color: '#3b82f6',
             weight: 4,
@@ -2713,11 +2741,6 @@ const loadBoundary = async () => {
   }
 }
 
-let realtimeSyncInterval = null
-let lastPlacesSnapshot = ''
-let lastPostersSnapshot = ''
-let lastRoutesSnapshot = ''
-
 const refreshMapData = async () => {
   if (document.hidden) return
   try {
@@ -2728,14 +2751,15 @@ const refreshMapData = async () => {
     ])
 
     if (postersResponse && postersResponse.ok) {
-      const postersData = await postersResponse.json()
+      const postersData: { message?: string; data?: PosterItem[] } = await postersResponse.json()
       if (postersData.message === 'success' && Array.isArray(postersData.data)) {
         const nextPostersJson = JSON.stringify(postersData.data)
         if (nextPostersJson !== lastPostersSnapshot) {
           lastPostersSnapshot = nextPostersJson
           posters.value = postersData.data
           if (selectedPoster.value) {
-            const updatedPoster = postersData.data.find(p => p.id === selectedPoster.value.id)
+            const currentPosterId = selectedPoster.value.id
+            const updatedPoster = postersData.data.find(p => p.id === currentPosterId)
             selectedPoster.value = updatedPoster || null
           }
         }
@@ -2743,7 +2767,7 @@ const refreshMapData = async () => {
     }
 
     if (placesResponse && placesResponse.ok) {
-      const data = await placesResponse.json()
+      const data: { message?: string; data?: PlaceItem[] } = await placesResponse.json()
       if (data.message === 'success' && Array.isArray(data.data)) {
         const nextPlacesJson = JSON.stringify(data.data)
         if (nextPlacesJson !== lastPlacesSnapshot) {
@@ -2752,8 +2776,9 @@ const refreshMapData = async () => {
           addMarkers()
           syncMarkersVisibility()
           if (selectedPlace.value) {
+            const currentPlaceId = selectedPlace.value.place_id
             const updatedPlace = data.data.find(
-              p => String(p.place_id) === String(selectedPlace.value.place_id)
+              p => String(p.place_id) === String(currentPlaceId)
             )
             selectedPlace.value = updatedPlace || null
           }
@@ -2762,7 +2787,7 @@ const refreshMapData = async () => {
     }
 
     if (routesResponse && routesResponse.ok) {
-      const routesData = await routesResponse.json()
+      const routesData: { type?: string; features?: RouteGeoJsonFeature[] } = await routesResponse.json()
       if (routesData.type === 'FeatureCollection' && Array.isArray(routesData.features)) {
         const nextRoutesJson = JSON.stringify(routesData.features)
         if (nextRoutesJson !== lastRoutesSnapshot) {
@@ -2772,12 +2797,13 @@ const refreshMapData = async () => {
       }
     }
   } catch {
-    // Silencioso en sincronización de fondo
+    return
   }
 }
 
-let routeEndpointsLayer = null
-let activeRouteBounds = null
+let routeEndpointsLayer: L.LayerGroup | null = null
+let activeRouteBounds: L.LatLngBounds | null = null
+let startEndpointMarker: L.Marker | null = null
 
 const handleOpenPassportEvent = () => {
   showPassportModal.value = true
@@ -2785,6 +2811,202 @@ const handleOpenPassportEvent = () => {
 
 const handleOpenPartnerApplyEvent = () => {
   showPartnerApplyModal.value = true
+}
+
+const clearRouteEndpoints = () => {
+  startEndpointMarker = null
+  if (routeEndpointsLayer && map) {
+    map.removeLayer(routeEndpointsLayer)
+    routeEndpointsLayer = null
+  }
+}
+
+const renderRouteEndpoints = (coords: [number, number][], routeName?: string) => {
+  clearRouteEndpoints()
+  if (!map || !Array.isArray(coords) || coords.length < 2) return
+  const layerGroup = L.layerGroup().addTo(map)
+  routeEndpointsLayer = layerGroup
+
+  const [startLng, startLat] = coords[0]
+  const [endLng, endLat] = coords[coords.length - 1]
+
+  const startIcon = L.divIcon({
+    className: 'route-endpoint-marker',
+    html: `<div style="background:#059669;color:#fff;font-weight:800;font-size:10px;padding:2px 7px;border-radius:9999px;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.35);white-space:nowrap;">🟢 Inicio</div>`,
+    iconSize: [64, 22],
+    iconAnchor: [32, 11]
+  })
+
+  const endIcon = L.divIcon({
+    className: 'route-endpoint-marker',
+    html: `<div style="background:#e11d48;color:#fff;font-weight:800;font-size:10px;padding:2px 7px;border-radius:9999px;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.35);white-space:nowrap;">🏁 Meta</div>`,
+    iconSize: [60, 22],
+    iconAnchor: [30, 11]
+  })
+
+  startEndpointMarker = L.marker([startLat, startLng], { icon: startIcon, zIndexOffset: 900 })
+    .bindPopup(`<div class="px-3 py-1 font-bold text-xs text-emerald-950">🟢 Punto de partida: ${escapeHtml(routeName || 'Ruta')}</div>`, { closeButton: false, className: 'custom-minimal-popup' })
+    .addTo(layerGroup)
+
+  L.marker([endLat, endLng], { icon: endIcon, zIndexOffset: 900 })
+    .bindPopup(`<div class="px-3 py-1 font-bold text-xs text-rose-900">🏁 Meta: ${escapeHtml(routeName || 'Ruta')}</div>`, { closeButton: false, className: 'custom-minimal-popup' })
+    .addTo(layerGroup)
+}
+
+const computeNearbyPlacesForRoute = (coords: [number, number][]) => {
+  if (!Array.isArray(coords) || coords.length === 0 || places.value.length === 0) {
+    routeNearbyPlaces.value = []
+    return
+  }
+  const start = coords[0]
+  const end = coords[coords.length - 1]
+  const matches = places.value.filter(p => {
+    const pLat = Number(p.location?.lat)
+    const pLng = Number(p.location?.lng)
+    if (!Number.isFinite(pLat) || !Number.isFinite(pLng)) return false
+    const dStart = calculateDistanceMeters(start[1], start[0], pLat, pLng)
+    const dEnd = calculateDistanceMeters(end[1], end[0], pLat, pLng)
+    return dStart <= 750 || dEnd <= 750
+  })
+  matches.sort((a, b) => Number(Boolean(b.is_partner || b.offer_title)) - Number(Boolean(a.is_partner || a.offer_title)))
+  routeNearbyPlaces.value = matches.slice(0, 6)
+}
+
+const getRouteMapPadding = (): L.FitBoundsOptions => {
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
+  if (isMobile) {
+    return {
+      paddingTopLeft: [24, 150],
+      paddingBottomRight: [24, 95]
+    }
+  }
+  return {
+    paddingTopLeft: [isDesktopExplorerOpen.value ? 440 : 60, 95],
+    paddingBottomRight: [60, 60]
+  }
+}
+
+const centerActiveRoute = () => {
+  if (map && activeRouteBounds) {
+    map.fitBounds(activeRouteBounds, getRouteMapPadding())
+  }
+}
+
+const openActiveRouteStart = () => {
+  if (!map || !activeRouteBanner.value?.startCoord) return
+  if (activeRouteBanner.value.id) {
+    trackRouteMetric(activeRouteBanner.value.id, 'start')
+  }
+  const [lng, lat] = activeRouteBanner.value.startCoord
+  drawWalkingGuideTo(lat, lng, `Inicio: ${activeRouteBanner.value.name || 'Sendero'}`)
+  if (startEndpointMarker) {
+    setTimeout(() => {
+      if (startEndpointMarker) startEndpointMarker.openPopup()
+    }, 350)
+  }
+}
+
+const applySelectedRoutePayload = (selectedRoute?: Partial<RouteViewModel> | null) => {
+  if (!selectedRoute) return
+  currentSelectedRouteId = selectedRoute.id || selectedRoute.route_id || null
+  currentSelectedRouteName = selectedRoute.name || null
+  if (!map) return
+
+  const matchedFeature = allRoutesFeatures.value.find(f => {
+    const props = f.properties
+    return (
+      (currentSelectedRouteId && props?.id === currentSelectedRouteId) ||
+      (currentSelectedRouteName && props?.name === currentSelectedRouteName)
+    )
+  })
+
+  const props = matchedFeature?.properties || selectedRoute
+  const coords: [number, number][] = matchedFeature?.geometry?.coordinates || selectedRoute.coordinates || []
+  const rawBreakdown = props.difficulty_breakdown || selectedRoute.difficulty_breakdown || []
+  const difficulty_breakdown: DifficultyBreakdownItem[] = rawBreakdown.map(b => ({
+    ...b,
+    percent: b.percentage ?? b.percent ?? 100,
+    percentage: b.percentage ?? b.percent ?? 100
+  }))
+
+  showRouteStops.value = false
+  setMobileExplorer(false)
+  if (typeof window !== 'undefined' && window.innerWidth < 768) {
+    showCategoryChips.value = false
+  }
+
+  const resolvedRouteId = props.id || selectedRoute.id || selectedRoute.route_id
+  if (resolvedRouteId) {
+    trackRouteMetric(resolvedRouteId, 'view')
+  }
+
+  activeRouteBanner.value = {
+    id: resolvedRouteId,
+    name: props.name || selectedRoute.name || 'Sendero',
+    difficulty: props.difficulty || selectedRoute.difficulty || 'Fácil',
+    color: props.color || selectedRoute.color || '#eab308',
+    distance_label: selectedRoute.distance_label || props.distance_label || '',
+    duration: selectedRoute.duration ?? props.duration,
+    difficulty_breakdown,
+    startCoord: coords.length > 0 ? coords[0] : (selectedRoute.startCoord || null)
+  }
+
+  renderAllTrailsInMap()
+  renderRouteEndpoints(coords, props.name || selectedRoute.name)
+  computeNearbyPlacesForRoute(coords)
+
+  if (coords.length >= 2) {
+    const latLngs: L.LatLngTuple[] = coords.map(([lng, lat]) => [lat, lng])
+    activeRouteBounds = L.latLngBounds(latLngs)
+    map.fitBounds(activeRouteBounds, getRouteMapPadding())
+  }
+}
+
+const handleRouteSelected = (e: Event) => {
+  const customEvent = e as CustomEvent<RouteViewModel>
+  applySelectedRoutePayload(customEvent.detail)
+}
+
+const handleRouteFocusStart = (e: Event) => {
+  const customEvent = e as CustomEvent<RouteViewModel>
+  const ruta = customEvent.detail
+  if (!ruta) return
+  applySelectedRoutePayload(ruta)
+  const targetId = ruta.id || ruta.route_id
+  if (targetId) {
+    trackRouteMetric(targetId, 'start')
+  }
+  if (map && Array.isArray(ruta.startCoord) && ruta.startCoord.length >= 2) {
+    const [lng, lat] = ruta.startCoord
+    drawWalkingGuideTo(lat, lng, `Inicio: ${ruta.name || 'Sendero'}`)
+    if (startEndpointMarker) {
+      setTimeout(() => {
+        if (startEndpointMarker) startEndpointMarker.openPopup()
+      }, 350)
+    }
+  }
+}
+
+const handlePosterLocateOnMap = (e: Event) => {
+  const customEvent = e as CustomEvent<PosterItem>
+  const poster = customEvent.detail
+  if (!poster) return
+  openPosterDirections(poster)
+}
+
+const clearSelectedRoute = () => {
+  window.dispatchEvent(new CustomEvent('route-unselected'))
+}
+
+const handleRouteUnselected = () => {
+  currentSelectedRouteId = null
+  currentSelectedRouteName = null
+  activeRouteBanner.value = null
+  activeRouteBounds = null
+  routeNearbyPlaces.value = []
+  showRouteStops.value = false
+  clearRouteEndpoints()
+  renderAllTrailsInMap()
 }
 
 onMounted(async () => {
@@ -2818,7 +3040,7 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-  
+
   window.addEventListener('route-selected', handleRouteSelected)
   window.addEventListener('route-unselected', handleRouteUnselected)
   window.addEventListener('route-focus-start', handleRouteFocusStart)
@@ -2829,203 +3051,6 @@ onMounted(async () => {
   window.addEventListener('focus', refreshMapData)
   realtimeSyncInterval = setInterval(refreshMapData, 8000)
 })
-
-let startEndpointMarker = null
-
-const clearRouteEndpoints = () => {
-  startEndpointMarker = null
-  if (routeEndpointsLayer && map) {
-    map.removeLayer(routeEndpointsLayer)
-    routeEndpointsLayer = null
-  }
-}
-
-const renderRouteEndpoints = (coords, routeName) => {
-  clearRouteEndpoints()
-  if (!map || !Array.isArray(coords) || coords.length < 2) return
-  routeEndpointsLayer = L.layerGroup().addTo(map)
-
-  const [startLng, startLat] = coords[0]
-  const [endLng, endLat] = coords[coords.length - 1]
-
-  const startIcon = L.divIcon({
-    className: 'route-endpoint-marker',
-    html: `<div style="background:#059669;color:#fff;font-weight:800;font-size:10px;padding:2px 7px;border-radius:9999px;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.35);white-space:nowrap;">🟢 Inicio</div>`,
-    iconSize: [64, 22],
-    iconAnchor: [32, 11]
-  })
-
-  const endIcon = L.divIcon({
-    className: 'route-endpoint-marker',
-    html: `<div style="background:#e11d48;color:#fff;font-weight:800;font-size:10px;padding:2px 7px;border-radius:9999px;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.35);white-space:nowrap;">🏁 Meta</div>`,
-    iconSize: [60, 22],
-    iconAnchor: [30, 11]
-  })
-
-  startEndpointMarker = L.marker([startLat, startLng], { icon: startIcon, zIndexOffset: 900 })
-    .bindPopup(`<div class="px-3 py-1 font-bold text-xs text-emerald-950">🟢 Punto de partida: ${escapeHtml(routeName || 'Ruta')}</div>`, { closeButton: false, className: 'custom-minimal-popup' })
-    .addTo(routeEndpointsLayer)
-
-  L.marker([endLat, endLng], { icon: endIcon, zIndexOffset: 900 })
-    .bindPopup(`<div class="px-3 py-1 font-bold text-xs text-rose-900">🏁 Meta: ${escapeHtml(routeName || 'Ruta')}</div>`, { closeButton: false, className: 'custom-minimal-popup' })
-    .addTo(routeEndpointsLayer)
-}
-
-const computeNearbyPlacesForRoute = (coords) => {
-  if (!Array.isArray(coords) || coords.length === 0 || places.value.length === 0) {
-    routeNearbyPlaces.value = []
-    return
-  }
-  const start = coords[0]
-  const end = coords[coords.length - 1]
-  const matches = places.value.filter(p => {
-    const pLat = Number(p.location?.lat)
-    const pLng = Number(p.location?.lng)
-    if (!Number.isFinite(pLat) || !Number.isFinite(pLng)) return false
-    const dStart = calculateDistanceMeters(start[1], start[0], pLat, pLng)
-    const dEnd = calculateDistanceMeters(end[1], end[0], pLat, pLng)
-    return dStart <= 750 || dEnd <= 750
-  })
-  matches.sort((a, b) => Number(Boolean(b.is_partner || b.offer_title)) - Number(Boolean(a.is_partner || a.offer_title)))
-  routeNearbyPlaces.value = matches.slice(0, 6)
-}
-
-const getRouteMapPadding = () => {
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
-  if (isMobile) {
-    return {
-      paddingTopLeft: [24, 150],
-      paddingBottomRight: [24, 95]
-    }
-  }
-  return {
-    paddingTopLeft: [isDesktopExplorerOpen.value ? 440 : 60, 95],
-    paddingBottomRight: [60, 60]
-  }
-}
-
-const centerActiveRoute = () => {
-  if (map && activeRouteBounds) {
-    map.fitBounds(activeRouteBounds, {
-      ...getRouteMapPadding(),
-      duration: 1.0
-    })
-  }
-}
-
-const openActiveRouteStart = () => {
-  if (!map || !activeRouteBanner.value?.startCoord) return
-  if (activeRouteBanner.value.id) {
-    trackRouteMetric(activeRouteBanner.value.id, 'start')
-  }
-  const [lng, lat] = activeRouteBanner.value.startCoord
-  drawWalkingGuideTo(lat, lng, `Inicio: ${activeRouteBanner.value.name || 'Sendero'}`)
-  if (startEndpointMarker) {
-    setTimeout(() => {
-      if (startEndpointMarker) startEndpointMarker.openPopup()
-    }, 350)
-  }
-}
-
-const handleRouteFocusStart = (e) => {
-  const ruta = e.detail
-  if (!ruta) return
-  handleRouteSelected({ detail: ruta })
-  const targetId = ruta.id || ruta.route_id
-  if (targetId) {
-    trackRouteMetric(targetId, 'start')
-  }
-  if (map && Array.isArray(ruta.startCoord) && ruta.startCoord.length >= 2) {
-    const [lng, lat] = ruta.startCoord
-    drawWalkingGuideTo(lat, lng, `Inicio: ${ruta.name || 'Sendero'}`)
-    if (startEndpointMarker) {
-      setTimeout(() => {
-        if (startEndpointMarker) startEndpointMarker.openPopup()
-      }, 350)
-    }
-  }
-}
-
-const handlePosterLocateOnMap = (e) => {
-  const poster = e.detail
-  if (!poster) return
-  openPosterDirections(poster)
-}
-
-const clearSelectedRoute = () => {
-  window.dispatchEvent(new CustomEvent('route-unselected'))
-}
-
-const handleRouteSelected = (e) => {
-  const selectedRoute = e.detail
-  if (!selectedRoute) return
-  currentSelectedRouteId = selectedRoute.id || selectedRoute.route_id || null
-  currentSelectedRouteName = selectedRoute.name || null
-  if (!map) return
-
-  const matchedFeature = allRoutesFeatures.value.find(f => {
-    const props = f.properties || {}
-    return (
-      (currentSelectedRouteId && props.id === currentSelectedRouteId) ||
-      (currentSelectedRouteName && props.name === currentSelectedRouteName)
-    )
-  })
-
-  const props = matchedFeature?.properties || selectedRoute
-  const coords = matchedFeature?.geometry?.coordinates || selectedRoute.coordinates || []
-  const rawBreakdown = props.difficulty_breakdown || selectedRoute.difficulty_breakdown || []
-  const difficulty_breakdown = rawBreakdown.map(b => ({
-    ...b,
-    percent: b.percentage ?? b.percent ?? 100,
-    percentage: b.percentage ?? b.percent ?? 100
-  }))
-
-  showRouteStops.value = false
-  setMobileExplorer(false)
-  if (typeof window !== 'undefined' && window.innerWidth < 768) {
-    showCategoryChips.value = false
-  }
-
-  const resolvedRouteId = props.id || selectedRoute.id || selectedRoute.route_id
-  if (resolvedRouteId) {
-    trackRouteMetric(resolvedRouteId, 'view')
-  }
-
-  activeRouteBanner.value = {
-    id: resolvedRouteId,
-    name: props.name || selectedRoute.name,
-    difficulty: props.difficulty || selectedRoute.difficulty || 'Fácil',
-    color: props.color || selectedRoute.color || '#eab308',
-    distance_label: selectedRoute.distance_label || props.distance_label || '',
-    duration: selectedRoute.duration || props.duration,
-    difficulty_breakdown,
-    startCoord: coords.length > 0 ? coords[0] : (selectedRoute.startCoord || null)
-  }
-
-  renderAllTrailsInMap()
-  renderRouteEndpoints(coords, props.name || selectedRoute.name)
-  computeNearbyPlacesForRoute(coords)
-
-  if (coords.length >= 2) {
-    const latLngs = coords.map(([lng, lat]) => [lat, lng])
-    activeRouteBounds = L.latLngBounds(latLngs)
-    map.fitBounds(activeRouteBounds, {
-      ...getRouteMapPadding(),
-      duration: 1.2
-    })
-  }
-}
-
-const handleRouteUnselected = () => {
-  currentSelectedRouteId = null
-  currentSelectedRouteName = null
-  activeRouteBanner.value = null
-  activeRouteBounds = null
-  routeNearbyPlaces.value = []
-  showRouteStops.value = false
-  clearRouteEndpoints()
-  renderAllTrailsInMap()
-}
 
 onBeforeUnmount(() => {
   stopAudioGuide()
@@ -3073,7 +3098,6 @@ onBeforeUnmount(() => {
   scrollbar-width: none;
 }
 
-/* Marcador GPS en tiempo real del usuario */
 :deep(.user-gps-marker) {
   background: transparent;
   border: none;
@@ -3115,7 +3139,6 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Diseño UI/UX Minimalista para el Popup del Mapa */
 :deep(.custom-minimal-popup .leaflet-popup-content-wrapper) {
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(8px);
