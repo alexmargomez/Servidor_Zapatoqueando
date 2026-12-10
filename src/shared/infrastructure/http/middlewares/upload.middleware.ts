@@ -8,10 +8,7 @@ if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-/**
- * Lista blanca estricta de formatos multimedia seguros (imágenes rasterizadas y clips de video).
- * Bloquea explícitamente image/svg+xml (Stored XSS) y extensiones ejecutables (.html, .js, .php).
- */
+// Excluye image/svg+xml para prevenir Stored XSS en cargas públicas.
 export const SAFE_IMAGE_MIME_EXTENSIONS: Readonly<Record<string, string>> = {
   'image/jpeg': '.jpg',
   'image/jpg': '.jpg',

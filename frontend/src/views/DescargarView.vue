@@ -1,16 +1,13 @@
 <template>
   <div class="fixed inset-0 z-[2000] flex justify-end md:items-center md:justify-center pointer-events-none">
-    <!-- Backdrop oscuro -->
     <div
       class="absolute inset-0 bg-emerald-950/60 backdrop-blur-sm pointer-events-auto transition-opacity"
       @click="close"
     ></div>
 
-    <!-- Contenedor Principal -->
     <div
       class="relative w-full h-full md:w-[88vw] md:max-w-4xl md:h-auto md:max-h-[90vh] bg-white md:rounded-3xl shadow-2xl flex flex-col pointer-events-auto transition-transform overflow-hidden border border-white/50"
     >
-      <!-- Botón Cerrar Flotante -->
       <button
         @click="close"
         type="button"
@@ -20,7 +17,6 @@
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>
       </button>
 
-      <!-- Contenido de Instalación PWA -->
       <div class="flex-1 overflow-y-auto flex flex-col md:flex-row bg-stone-50 pb-20 md:pb-0">
         <div class="flex-1 p-6 sm:p-10 md:p-12 flex flex-col justify-center items-center md:items-start text-center md:text-left">
           <div class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-900 text-xs font-extrabold px-3 py-1 rounded-full mb-4">
@@ -34,7 +30,6 @@
             Ábrela desde el ícono de tu celular a <strong>pantalla completa sin barras del navegador</strong>, con GPS en tiempo real, Pasaporte Turístico y mapa de carga instantánea.
           </p>
 
-          <!-- Píldoras de Valor Real -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full mb-6 text-left">
             <div class="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-2xs">
               <div class="text-base mb-1">📱</div>
@@ -53,7 +48,6 @@
             </div>
           </div>
 
-          <!-- Estado: Ya Instalada -->
           <div
             v-if="isStandaloneInstalled"
             class="w-full bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 flex items-center gap-3 text-left"
@@ -65,7 +59,6 @@
             </div>
           </div>
 
-          <!-- Botón Nativo 1-Clic (Android / Chrome / Edge / Desktop) -->
           <div v-else class="w-full space-y-3">
             <button
               v-if="canPromptInstall"
@@ -76,7 +69,6 @@
               <span>📲 Instalar Aplicación Ahora</span>
             </button>
 
-            <!-- Guía directa para iPhone / Safari o navegadores sin prompt automático -->
             <div class="bg-white border border-slate-200/90 rounded-2xl p-4 text-left space-y-2.5 w-full shadow-2xs">
               <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
                 <span>🍎 / 🤖 Instalación directa desde tu navegador</span>
@@ -105,7 +97,6 @@
           </transition>
         </div>
 
-        <!-- Derecha: Mockup Esmeralda Clima de Seda -->
         <div class="hidden md:flex w-[360px] bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 items-center justify-center p-10 relative overflow-hidden shrink-0">
           <div class="absolute w-64 h-64 bg-amber-400/20 rounded-full blur-3xl -top-10 -right-10"></div>
           <div class="absolute w-64 h-64 bg-emerald-400/20 rounded-full blur-3xl bottom-10 left-10"></div>
@@ -138,7 +129,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -149,7 +140,7 @@ const isStandaloneInstalled = ref(false)
 
 const syncInstallState = () => {
   canPromptInstall.value = Boolean(window.__zapatoqueandoInstallPrompt)
-  const standaloneMedia = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches
+  const standaloneMedia = Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
   const iosStandalone = Boolean(window.navigator.standalone)
   isStandaloneInstalled.value = standaloneMedia || iosStandalone
 }
@@ -157,7 +148,7 @@ const syncInstallState = () => {
 const installPwaNow = async () => {
   const promptEvent = window.__zapatoqueandoInstallPrompt
   if (!promptEvent) return
-  promptEvent.prompt()
+  await promptEvent.prompt()
   const choice = await promptEvent.userChoice.catch(() => null)
   if (choice && choice.outcome === 'accepted') {
     window.__zapatoqueandoInstallPrompt = null

@@ -1,6 +1,5 @@
 <template>
   <div class="space-y-6">
-    <!-- Tarjetas KPI de Resumen Comercial B2B2C -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between">
         <div>
@@ -34,7 +33,6 @@
       </div>
     </div>
 
-    <!-- Header, Buscador y Acción Principal -->
     <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 bg-white p-6 rounded-2xl shadow-2xs border border-slate-200/80">
       <div>
         <h3 class="text-lg font-extrabold text-emerald-950">Directorio y Comercios Vinculados (B2B)</h3>
@@ -72,7 +70,6 @@
       </div>
     </div>
 
-    <!-- Tabla -->
     <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 overflow-x-auto">
       <div v-if="loading" class="p-8 text-center text-slate-500 font-medium">Cargando directorio...</div>
       <table v-else class="w-full text-left border-collapse">
@@ -148,7 +145,6 @@
       </table>
     </div>
 
-    <!-- Modal Formulario -->
     <div v-if="showModal" class="fixed inset-0 bg-emerald-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
       <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden relative border border-slate-200">
         <div class="bg-stone-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center shrink-0">
@@ -196,7 +192,6 @@
             <textarea v-model="form.description" rows="2" required class="w-full px-4 py-2.5 bg-stone-50 border border-slate-300 focus:border-emerald-700 focus:bg-white focus:ring-4 focus:ring-emerald-600/10 rounded-xl outline-none transition-all text-emerald-950"></textarea>
           </div>
 
-          <!-- Bloque B2B: Alianza Comercial, WhatsApp y Beneficio del Pasaporte -->
           <div class="bg-amber-50/70 border-2 border-amber-300/80 rounded-2xl p-4 sm:p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
@@ -264,7 +259,6 @@
           </div>
         </form>
 
-        <!-- Handle para abrir el mapa -->
         <div class="flex justify-center items-center h-[60px] shrink-0 border-t border-slate-200 cursor-pointer bg-stone-50 hover:bg-emerald-50/50 transition-colors" @click="showMapSheet = true">
           <div class="flex flex-col items-center" :class="form.lat ? 'text-emerald-700' : 'text-slate-500'">
             <svg v-if="!form.lat" class="w-5 h-5 animate-bounce mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
@@ -275,7 +269,6 @@
           </div>
         </div>
 
-        <!-- Bottom Sheet del Mapa -->
         <div class="absolute inset-x-0 bottom-0 bg-white rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.15)] transition-transform duration-300 z-50 flex flex-col h-[82%]" :class="showMapSheet ? 'translate-y-0' : 'translate-y-full'">
           <div class="px-6 py-3.5 border-b border-slate-200 flex justify-between items-center bg-white rounded-t-3xl shrink-0">
             <h4 class="font-extrabold text-emerald-950">Seleccionar Ubicación en el Mapa</h4>
@@ -307,34 +300,54 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import { apiFetch } from '../../utils/api'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import type { PlaceItem } from '../../types/models'
 
-const createMinimalDot = (colorHex) => {
+interface PlaceFormState {
+  id: string | null
+  name: string
+  description: string
+  formatted_address: string
+  image_url: string
+  image_file: File | null
+  category: string
+  lat: number | null
+  lng: number | null
+  is_partner: boolean
+  whatsapp: string
+  offer_title: string
+  offer_code: string
+  specialty: string
+  schedule: string
+  price_range: string
+}
+
+const createMinimalDot = (colorHex: string): L.DivIcon => {
   return L.divIcon({
     className: 'minimal-marker',
     html: `<div style="background-color: ${colorHex}; width: 14px; height: 14px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.4); cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'"></div>`,
     iconSize: [14, 14],
     iconAnchor: [7, 7]
-  });
-};
+  })
+}
 
-const getCategoryColor = (category) => {
+const getCategoryColor = (category?: string): string => {
   switch (category) {
-    case 'Hospedajes': return '#3b82f6';
-    case 'Restaurantes': return '#f97316';
-    case 'CafeBar': return '#8b5cf6';
-    case 'Fuentes de soda': return '#06b6d4';
-    case 'Lugares turísticos': return '#ec4899';
-    case 'Puntos de interés': return '#64748b';
-    default: return '#eab308';
+    case 'Hospedajes': return '#3b82f6'
+    case 'Restaurantes': return '#f97316'
+    case 'CafeBar': return '#8b5cf6'
+    case 'Fuentes de soda': return '#06b6d4'
+    case 'Lugares turísticos': return '#ec4899'
+    case 'Puntos de interés': return '#64748b'
+    default: return '#eab308'
   }
 }
 
-const places = ref([])
+const places = ref<PlaceItem[]>([])
 const loading = ref(true)
 const saving = ref(false)
 const uploadingImage = ref(false)
@@ -358,16 +371,17 @@ const filteredPlaces = computed(() => {
         : categoryFilter.value === 'partners'
           ? Boolean(p.is_partner)
           : p.category === categoryFilter.value
-    const matchesQuery = !q ||
-      (p.name && p.name.toLowerCase().includes(q)) ||
-      (p.formatted_address && p.formatted_address.toLowerCase().includes(q)) ||
-      (p.offer_title && p.offer_title.toLowerCase().includes(q)) ||
-      (p.specialty && p.specialty.toLowerCase().includes(q))
+    const matchesQuery =
+      !q ||
+      Boolean(p.name && p.name.toLowerCase().includes(q)) ||
+      Boolean(p.formatted_address && p.formatted_address.toLowerCase().includes(q)) ||
+      Boolean(p.offer_title && p.offer_title.toLowerCase().includes(q)) ||
+      Boolean(p.specialty && p.specialty.toLowerCase().includes(q))
     return matchesCategory && matchesQuery
   })
 })
 
-const form = ref({
+const createDefaultForm = (): PlaceFormState => ({
   id: null,
   name: '',
   description: '',
@@ -386,13 +400,7 @@ const form = ref({
   price_range: ''
 })
 
-const applyOfferTemplate = (text) => {
-  form.value.offer_title = text
-  form.value.is_partner = true
-  if (!form.value.offer_code) {
-    generatePromoCode()
-  }
-}
+const form = ref<PlaceFormState>(createDefaultForm())
 
 const generatePromoCode = () => {
   const prefix = (form.value.name || 'ZAPA')
@@ -401,6 +409,14 @@ const generatePromoCode = () => {
     .toUpperCase() || 'ZAPA'
   const num = Math.floor(10 + Math.random() * 89)
   form.value.offer_code = `${prefix}${num}`
+}
+
+const applyOfferTemplate = (text: string) => {
+  form.value.offer_title = text
+  form.value.is_partner = true
+  if (!form.value.offer_code) {
+    generatePromoCode()
+  }
 }
 
 const revokeImagePreview = () => {
@@ -412,25 +428,10 @@ const revokeImagePreview = () => {
 
 const resetForm = () => {
   revokeImagePreview()
-  form.value = {
-    id: null,
-    name: '',
-    description: '',
-    formatted_address: '',
-    image_url: '',
-    image_file: null,
-    category: 'Lugares turísticos',
-    lat: null,
-    lng: null,
-    is_partner: false,
-    whatsapp: '',
-    offer_title: '',
-    offer_code: '',
-    specialty: '',
-    schedule: '',
-    price_range: ''
-  }
+  form.value = createDefaultForm()
 }
+
+const showMapSheet = ref(false)
 
 const closeModal = () => {
   showModal.value = false
@@ -438,7 +439,8 @@ const closeModal = () => {
   resetForm()
 }
 
-const showMapSheet = ref(false)
+let map: L.Map | null = null
+let marker: L.Marker | null = null
 
 watch(showMapSheet, async (newVal) => {
   if (newVal) {
@@ -452,14 +454,11 @@ watch(showMapSheet, async (newVal) => {
   }
 })
 
-let map = null
-let marker = null
-
 const loadData = async () => {
   try {
     loading.value = true
     const res = await apiFetch('/api/places')
-    const data = await res.json()
+    const data: { data?: PlaceItem[] } = await res.json()
     places.value = data.data || []
   } catch (err) {
     console.error(err)
@@ -470,43 +469,48 @@ const loadData = async () => {
 
 const initAdminMap = () => {
   if (map) map.remove()
-  
-  const center = [6.8168, -73.2687]
-  const mapCenter = form.value.lat ? [form.value.lat, form.value.lng] : center
-  
-  map = L.map('admin-map').setView(mapCenter, 15)
+
+  const center: L.LatLngTuple = [6.8168, -73.2687]
+  const mapCenter: L.LatLngTuple =
+    form.value.lat !== null && form.value.lng !== null
+      ? [form.value.lat, form.value.lng]
+      : center
+
+  const mapInstance = L.map('admin-map').setView(mapCenter, 15)
+  map = mapInstance
+
   L.tileLayer('/map-cache/{z}/{x}/{y}.jpg', {
     maxZoom: 20,
     maxNativeZoom: 19
-  }).addTo(map)
+  }).addTo(mapInstance)
 
   places.value.forEach(place => {
-    if (place.location && place.location.lat && place.location.lng) {
+    if (place.location && place.location.lat !== null && place.location.lng !== null) {
       const markerColor = getCategoryColor(place.category)
-      L.marker([place.location.lat, place.location.lng], { icon: createMinimalDot(markerColor) }).addTo(map)
+      L.marker([place.location.lat, place.location.lng], { icon: createMinimalDot(markerColor) }).addTo(mapInstance)
     }
   })
 
-  if (form.value.lat && form.value.lng) {
+  if (form.value.lat !== null && form.value.lng !== null) {
     const markerColor = getCategoryColor(form.value.category)
-    marker = L.marker([form.value.lat, form.value.lng], { icon: createMinimalDot(markerColor) }).addTo(map)
+    marker = L.marker([form.value.lat, form.value.lng], { icon: createMinimalDot(markerColor) }).addTo(mapInstance)
   }
 
-  map.on('click', (e) => {
+  mapInstance.on('click', (e: L.LeafletMouseEvent) => {
     form.value.lat = e.latlng.lat
     form.value.lng = e.latlng.lng
-    
+
     const markerColor = getCategoryColor(form.value.category)
     if (marker) {
       marker.setLatLng(e.latlng)
       marker.setIcon(createMinimalDot(markerColor))
     } else {
-      marker = L.marker(e.latlng, { icon: createMinimalDot(markerColor) }).addTo(map)
+      marker = L.marker(e.latlng, { icon: createMinimalDot(markerColor) }).addTo(mapInstance)
     }
   })
 }
 
-const openModal = async (item = null) => {
+const openModal = async (item: PlaceItem | null = null) => {
   revokeImagePreview()
   showMapSheet.value = false
   if (item) {
@@ -514,12 +518,12 @@ const openModal = async (item = null) => {
       id: item.place_id,
       name: item.name,
       description: item.description || '',
-      formatted_address: item.formatted_address,
-      image_url: item.image_url,
+      formatted_address: item.formatted_address || '',
+      image_url: item.image_url || '',
       image_file: null,
       category: item.category || 'Lugares turísticos',
-      lat: item.location.lat,
-      lng: item.location.lng,
+      lat: item.location?.lat ?? null,
+      lng: item.location?.lng ?? null,
       is_partner: Boolean(item.is_partner),
       whatsapp: item.whatsapp || '',
       offer_title: item.offer_title || '',
@@ -532,17 +536,17 @@ const openModal = async (item = null) => {
     resetForm()
   }
   showModal.value = true
-  
+
   await nextTick()
   initAdminMap()
 }
 
 const saveItem = async () => {
-  if (!form.value.lat || !form.value.lng) {
+  if (form.value.lat === null || form.value.lng === null) {
     alert('Por favor selecciona una ubicación en el mapa.')
     return
   }
-  
+
   if (!form.value.image_file && !form.value.image_url) {
     alert('Por favor selecciona una imagen.')
     return
@@ -552,13 +556,13 @@ const saveItem = async () => {
     saving.value = true
     const url = form.value.id ? `/api/places/${form.value.id}` : '/api/places'
     const method = form.value.id ? 'PUT' : 'POST'
-    
+
     const formData = new FormData()
     formData.append('name', form.value.name)
     formData.append('description', form.value.description)
     formData.append('formatted_address', form.value.formatted_address)
-    formData.append('lat', form.value.lat)
-    formData.append('lng', form.value.lng)
+    formData.append('lat', String(form.value.lat))
+    formData.append('lng', String(form.value.lng))
     formData.append('category', form.value.category)
     formData.append('is_partner', String(Boolean(form.value.is_partner)))
     formData.append('whatsapp', form.value.whatsapp || '')
@@ -572,42 +576,43 @@ const saveItem = async () => {
     } else {
       formData.append('image_url', form.value.image_url)
     }
-    
+
     const res = await apiFetch(url, {
       method,
       body: formData
     })
     if (!res.ok) {
-      const errData = await res.json().catch(() => ({}))
+      const errData: { error?: string } = await res.json().catch(() => ({}))
       throw new Error(errData.error || 'Error al guardar')
     }
-    
+
     showModal.value = false
     showMapSheet.value = false
     resetForm()
     loadData()
   } catch (err) {
-    alert(err.message || 'Error al guardar')
+    alert(err instanceof Error ? err.message : 'Error al guardar')
   } finally {
     saving.value = false
   }
 }
 
-const handleImageUpload = (event) => {
-  const file = event.target.files[0]
+const handleImageUpload = (event: Event) => {
+  const input = event.target as HTMLInputElement | null
+  const file = input?.files?.[0]
   if (!file) return
   revokeImagePreview()
   form.value.image_file = file
   imagePreview.value = URL.createObjectURL(file)
 }
 
-const deleteItem = async (id) => {
+const deleteItem = async (id: string) => {
   if (!confirm('¿Estás seguro de eliminar este lugar?')) return
   try {
     const res = await apiFetch(`/api/places/${id}`, { method: 'DELETE' })
     if (!res.ok) throw new Error('Error al eliminar')
     loadData()
-  } catch (err) {
+  } catch {
     alert('Error al eliminar')
   }
 }

@@ -6,7 +6,7 @@ import axios from 'axios';
 import { TileCoordinateVO } from '../../domain/value-objects/tile-coordinate.vo';
 
 const CACHE_DIR = path.resolve(process.cwd(), 'public/map-cache');
-const MAX_TILE_BYTES = 2 * 1024 * 1024; // 2 MB límite duro anti-OOM por tesela
+const MAX_TILE_BYTES = 2 * 1024 * 1024;
 
 const tileHttpsAgent = new https.Agent({
   keepAlive: true,
@@ -18,10 +18,7 @@ if (!fs.existsSync(CACHE_DIR)) {
 }
 
 export class TileCacheService {
-  /**
-   * Mapa SingleFlight de descargas en curso para coalescer peticiones concurrentes
-   * hacia una misma coordenada {z}/{x}/{y} fría.
-   */
+  // Coalesce peticiones concurrentes hacia una misma tesela fría (SingleFlight).
   private static readonly inFlightDownloads = new Map<string, Promise<Buffer>>();
 
   resolveLocalPaths(tileCoord: TileCoordinateVO): { tileDir: string; filePath: string } {

@@ -1,16 +1,13 @@
 <template>
   <div class="fixed bottom-[60px] md:bottom-0 left-0 w-full z-[1018] pointer-events-none">
     
-    <!-- Contenedor Principal (Panel Inferior Estilo AllTrails) -->
     <div 
       class="relative w-full bg-stone-50/96 backdrop-blur-xl shadow-[0_-12px_40px_rgba(5,46,22,0.18)] flex flex-col pointer-events-auto border-t border-emerald-950/10 rounded-t-3xl transition-transform pb-3 md:pb-5"
     >
-      <!-- Indicador visual de arrastre / minimizar -->
       <div class="w-full flex justify-center pt-2 pb-0.5" @click="minimizeToMap">
         <div class="w-10 h-1 rounded-full bg-slate-300 cursor-pointer"></div>
       </div>
 
-      <!-- Barra Superior del Panel de Senderos -->
       <div class="px-3.5 sm:px-6 pt-1.5 pb-2 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70">
         <div class="flex items-center gap-2">
           <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-950 text-amber-400 flex items-center justify-center text-xs sm:text-sm shadow-xs">🥾</span>
@@ -20,7 +17,6 @@
           </div>
         </div>
 
-        <!-- Filtros rápidos de dificultad + Botones de Acción -->
         <div class="flex items-center gap-1.5 flex-wrap">
           <div class="hidden md:flex items-center gap-1 bg-slate-200/70 p-1 rounded-full mr-1">
             <button 
@@ -51,7 +47,6 @@
         </div>
       </div>
 
-      <!-- Contenido Scrollable Horizontal -->
       <div class="w-full overflow-x-auto px-3.5 sm:px-6 pt-2.5 pb-1 hide-scrollbar flex flex-row gap-3 sm:gap-4 items-stretch">
         
         <div v-if="loading" class="flex justify-center w-full py-6">
@@ -62,7 +57,6 @@
           <p class="text-slate-500 font-semibold text-xs sm:text-sm">No hay rutas disponibles para este filtro.</p>
         </div>
 
-        <!-- Tarjetas de Ruta -->
         <div 
           v-else
           v-for="(ruta, index) in filteredRutas" 
@@ -75,7 +69,6 @@
               : 'border-slate-200/80 hover:border-emerald-700/40 shadow-sm hover:shadow-md'
           ]"
         >
-          <!-- Franja cromática superior multicolor por tramos de dificultad -->
           <div v-if="ruta.difficulty_breakdown && ruta.difficulty_breakdown.length > 0" class="absolute top-0 inset-x-0 h-1.5 flex overflow-hidden">
             <div
               v-for="seg in ruta.difficulty_breakdown"
@@ -103,7 +96,6 @@
               {{ ruta.description || 'Explora los hermosos paisajes y senderos históricos de Zapatoca.' }}
             </p>
 
-            <!-- Métricas de Distancia, Tiempo y Paradas Cercanas -->
             <div class="mb-2.5 flex flex-wrap items-center gap-1.5 tabular-metrics">
               <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-900 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
                 📏 {{ ruta.distance_label || '0 m' }}
@@ -120,7 +112,6 @@
             </div>
           </div>
 
-          <!-- Botones de Acción Directos e Intuitivos -->
           <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
             <button
               v-if="ruta.startCoord"
@@ -142,24 +133,24 @@
           </div>
         </div>
         
-        <!-- Espaciador final para scroll completo -->
         <div class="shrink-0 w-4 h-full"></div>
       </div>
     </div>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import type { PlaceItem, RouteGeoJsonFeature, RouteViewModel } from '../types/models'
 
 const router = useRouter()
-const rutas = ref([])
+const rutas = ref<RouteViewModel[]>([])
 const loading = ref(true)
-const selectedRutaId = ref(null)
+const selectedRutaId = ref<number | string | null>(null)
 const difficultyFilter = ref('Todas')
 
-const DIFFICULTY_COLORS = {
+const DIFFICULTY_COLORS: Record<string, string> = {
   'Fácil': '#eab308',
   'Media': '#f97316',
   'Difícil': '#ea580c',
@@ -171,7 +162,7 @@ const filteredRutas = computed(() => {
   return rutas.value.filter(r => (r.difficulty || 'Fácil') === difficultyFilter.value)
 })
 
-const getDifficultyBadgeClass = (difficulty) => {
+const getDifficultyBadgeClass = (difficulty?: string): string => {
   switch (difficulty) {
     case 'Fácil':
       return 'bg-amber-100 text-amber-900 border-amber-300'
@@ -186,22 +177,21 @@ const getDifficultyBadgeClass = (difficulty) => {
   }
 }
 
-const distanceMetersBetween = (lat1, lng1, lat2, lng2) => {
-  const toRad = (deg) => (deg * Math.PI) / 180
-  const R = 6371000
+const distanceMetersBetween = (lat1: number, lng1: number, lat2: number, lng2: number): number => {
+  const toRad = (deg: number) => (deg * Math.PI) / 180
+  const earthRadiusMeters = 6371000
   const dLat = toRad(lat2 - lat1)
   const dLng = toRad(lng2 - lng1)
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2)
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+  return earthRadiusMeters * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
-// Cálculo automático de distancia (Haversine) desde coordenadas [lng, lat]
-const calculateDistanceKm = (coords) => {
+const calculateDistanceKm = (coords?: [number, number][]): number => {
   if (!coords || coords.length < 2) return 0
-  const R = 6371
-  const toRad = (deg) => (deg * Math.PI) / 180
+  const earthRadiusKm = 6371
+  const toRad = (deg: number) => (deg * Math.PI) / 180
   let totalKm = 0
   for (let i = 0; i < coords.length - 1; i++) {
     const [lng1, lat1] = coords[i]
@@ -213,27 +203,28 @@ const calculateDistanceKm = (coords) => {
       Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
       Math.sin(dLng / 2) * Math.sin(dLng / 2)
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-    totalKm += R * c
+    totalKm += earthRadiusKm * c
   }
   return Math.round(totalKm * 100) / 100
 }
 
-const formatDistanceLabel = (km) => {
+const formatDistanceLabel = (km: number): string => {
   if (!km || km <= 0) return '0 m'
   if (km < 1) return `${Math.round(km * 1000)} m`
   return `${km.toFixed(2)} km`
 }
 
-const formatDuration = (duration) => {
-  const mins = parseInt(duration, 10)
-  if (!mins || isNaN(mins)) return duration || '15 min'
+const formatDuration = (duration?: string | number | null): string => {
+  const raw = String(duration ?? '')
+  const mins = parseInt(raw, 10)
+  if (!mins || Number.isNaN(mins)) return raw || '15 min'
   if (mins < 60) return `${mins} min`
   const h = Math.floor(mins / 60)
   const m = mins % 60
   return m > 0 ? `${h}h ${m}m` : `${h}h`
 }
 
-const openStartDirections = (ruta) => {
+const openStartDirections = (ruta: RouteViewModel) => {
   if (!ruta?.startCoord) return
   selectedRutaId.value = ruta.id || ruta.name
   window.dispatchEvent(new CustomEvent('route-focus-start', { detail: ruta }))
@@ -244,7 +235,7 @@ const minimizeToMap = () => {
   router.push('/')
 }
 
-const selectAndExploreRuta = (ruta) => {
+const selectAndExploreRuta = (ruta: RouteViewModel) => {
   selectedRutaId.value = ruta.id || ruta.name
   const event = new CustomEvent('route-selected', { detail: ruta })
   window.dispatchEvent(event)
@@ -257,15 +248,15 @@ onMounted(async () => {
       fetch('/api/routes'),
       fetch('/api/places').catch(() => null)
     ])
-    const data = await routesRes.json()
-    let allPlaces = []
+    const data: { type?: string; features?: RouteGeoJsonFeature[] } = await routesRes.json()
+    let allPlaces: PlaceItem[] = []
     if (placesRes && placesRes.ok) {
-      const placesJson = await placesRes.json().catch(() => ({}))
+      const placesJson: { data?: PlaceItem[] } = await placesRes.json().catch(() => ({}))
       allPlaces = Array.isArray(placesJson.data) ? placesJson.data : []
     }
-    
+
     if (data.type === 'FeatureCollection' && data.features) {
-      rutas.value = data.features.map(f => {
+      rutas.value = data.features.map((f): RouteViewModel => {
         const coords = f.geometry?.coordinates || []
         const km = f.properties?.distance_km ?? calculateDistanceKm(coords)
         const distance_label = f.properties?.distance_label || formatDistanceLabel(km)
@@ -283,7 +274,6 @@ onMounted(async () => {
         const startCoord = coords.length > 0 ? coords[0] : null
         const endCoord = coords.length > 1 ? coords[coords.length - 1] : null
 
-        // Contar negocios/paradas cercanos al inicio o meta del sendero (radio 750m)
         let nearbyStopsCount = 0
         if (allPlaces.length > 0 && (startCoord || endCoord)) {
           nearbyStopsCount = allPlaces.filter(p => {

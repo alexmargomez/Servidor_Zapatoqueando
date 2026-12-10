@@ -1,6 +1,5 @@
 <template>
   <div class="space-y-6">
-    <!-- Tarjetas KPI de Resumen Reels & Agenda -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between">
         <div>
@@ -32,7 +31,6 @@
       </div>
     </div>
 
-    <!-- Header, Buscador y Acción Principal -->
     <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 bg-white p-6 rounded-2xl shadow-2xs border border-slate-200/80">
       <div>
         <h3 class="text-lg font-extrabold text-emerald-950">Agenda Cultural & Reels Verticales</h3>
@@ -65,7 +63,6 @@
       </div>
     </div>
 
-    <!-- Tabla -->
     <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 overflow-x-auto">
       <div v-if="loading" class="p-8 text-center text-slate-500 font-medium">Cargando agenda...</div>
       <table v-else class="w-full text-left border-collapse">
@@ -85,7 +82,7 @@
               <div class="w-12 h-16 rounded-xl overflow-hidden shadow-xs bg-slate-900 border border-slate-200 relative">
                 <video
                   v-if="isVideoUrl(poster.imageurl || poster.image_url)"
-                  :src="poster.imageurl || poster.image_url"
+                  :src="poster.imageurl || poster.image_url || undefined"
                   muted
                   playsinline
                   preload="metadata"
@@ -139,7 +136,6 @@
       </table>
     </div>
 
-    <!-- Modal Formulario con Vista Previa 9:16 Estilo TikTok -->
     <div v-if="showModal" class="fixed inset-0 bg-emerald-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
       <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden border border-slate-200">
         <div class="bg-stone-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
@@ -154,7 +150,6 @@
 
         <form @submit.prevent="saveItem" class="p-5 md:p-6 max-h-[82vh] overflow-y-auto">
           <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
-            <!-- Campos Izquierda -->
             <div class="md:col-span-7 space-y-3.5">
               <div>
                 <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1">Título del Evento o Reel</label>
@@ -206,7 +201,6 @@
               </div>
             </div>
 
-            <!-- Previsualizador 9:16 Derecha Estilo Celular TikTok -->
             <div class="md:col-span-5 flex flex-col items-center justify-center">
               <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Vista Previa Formato Reel (9:16)</span>
               <div class="w-48 aspect-[9/16] rounded-3xl overflow-hidden bg-black border-4 border-slate-900 shadow-xl relative flex items-center justify-center">
@@ -226,7 +220,6 @@
                   Sube un video o foto vertical para previsualizar
                 </div>
 
-                <!-- Simulación Overlay TikTok -->
                 <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/90 via-black/45 to-transparent text-white">
                   <span class="text-[8px] font-black uppercase px-1.5 py-0.5 rounded-full bg-amber-400 text-emerald-950">
                     {{ form.type === 'business' ? '⭐ Destacado' : '🎉 Evento' }}
@@ -251,12 +244,23 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { apiFetch } from '../../utils/api'
+import type { PlaceItem, PosterItem } from '../../types/models'
 
-const posters = ref([])
-const places = ref([])
+interface PosterFormState {
+  id: number | null
+  title: string
+  description: string
+  imageUrl: string
+  type: string
+  event_date: string
+  linked_place_id: number | null
+}
+
+const posters = ref<PosterItem[]>([])
+const places = ref<PlaceItem[]>([])
 const loading = ref(true)
 const saving = ref(false)
 const uploadingImage = ref(false)
@@ -264,7 +268,7 @@ const showModal = ref(false)
 const searchQuery = ref('')
 const typeFilter = ref('all')
 
-const form = ref({
+const form = ref<PosterFormState>({
   id: null,
   title: '',
   description: '',
@@ -274,12 +278,12 @@ const form = ref({
   linked_place_id: null
 })
 
-const isVideoUrl = (url) => {
+const isVideoUrl = (url?: string | null): boolean => {
   const clean = String(url || '').split('?')[0].trim().toLowerCase()
   return clean.endsWith('.mp4') || clean.endsWith('.webm') || clean.endsWith('.mov')
 }
 
-const getPlaceName = (placeId) => {
+const getPlaceName = (placeId?: number | string | null): string => {
   if (!placeId) return ''
   const found = places.value.find(p => String(p.place_id) === String(placeId))
   return found ? found.name : ''
@@ -294,9 +298,9 @@ const filteredPosters = computed(() => {
     const matchesType = typeFilter.value === 'all' || (p.type || 'event') === typeFilter.value
     const matchesQuery =
       !q ||
-      (p.title && p.title.toLowerCase().includes(q)) ||
-      (p.description && p.description.toLowerCase().includes(q)) ||
-      (p.event_date && p.event_date.toLowerCase().includes(q))
+      Boolean(p.title && p.title.toLowerCase().includes(q)) ||
+      Boolean(p.description && p.description.toLowerCase().includes(q)) ||
+      Boolean(p.event_date && p.event_date.toLowerCase().includes(q))
     return matchesType && matchesQuery
   })
 })
@@ -308,11 +312,11 @@ const loadData = async () => {
       apiFetch('/api/posters'),
       apiFetch('/api/places').catch(() => null)
     ])
-    const data = await postersRes.json()
+    const data: { data?: PosterItem[] } = await postersRes.json()
     posters.value = data.data || []
 
     if (placesRes && placesRes.ok) {
-      const placesJson = await placesRes.json().catch(() => ({}))
+      const placesJson: { data?: PlaceItem[] } = await placesRes.json().catch(() => ({}))
       places.value = Array.isArray(placesJson.data) ? placesJson.data : []
     }
   } catch (err) {
@@ -322,7 +326,7 @@ const loadData = async () => {
   }
 }
 
-const openModal = (item = null) => {
+const openModal = (item: PosterItem | null = null) => {
   if (item) {
     form.value = {
       id: item.id,
@@ -358,21 +362,22 @@ const saveItem = async () => {
       body: JSON.stringify(form.value)
     })
     if (!res.ok) {
-      const errData = await res.json().catch(() => ({}))
+      const errData: { error?: string } = await res.json().catch(() => ({}))
       throw new Error(errData.error || 'Error al guardar')
     }
 
     showModal.value = false
     loadData()
   } catch (err) {
-    alert(err.message || 'Error al guardar')
+    alert(err instanceof Error ? err.message : 'Error al guardar')
   } finally {
     saving.value = false
   }
 }
 
-const handleMediaUpload = async (event) => {
-  const file = event.target.files[0]
+const handleMediaUpload = async (event: Event) => {
+  const input = event.target as HTMLInputElement | null
+  const file = input?.files?.[0]
   if (!file) return
 
   const formData = new FormData()
@@ -386,20 +391,20 @@ const handleMediaUpload = async (event) => {
     })
 
     if (!response.ok) {
-      const errJson = await response.json().catch(() => ({}))
+      const errJson: { error?: string } = await response.json().catch(() => ({}))
       throw new Error(errJson.error || 'Error al subir archivo multimedia')
     }
 
-    const data = await response.json()
+    const data: { imageUrl: string } = await response.json()
     form.value.imageUrl = data.imageUrl
   } catch (error) {
-    alert(error.message || 'Error al subir el archivo. Acepta fotos o videos MP4/WEBM de hasta 35MB.')
+    alert(error instanceof Error ? error.message : 'Error al subir el archivo. Acepta fotos o videos MP4/WEBM de hasta 35MB.')
   } finally {
     uploadingImage.value = false
   }
 }
 
-const deleteItem = async (id) => {
+const deleteItem = async (id: number) => {
   if (!confirm('¿Estás seguro de eliminar esta publicación de la agenda?')) return
   try {
     const res = await apiFetch(`/api/posters/${id}`, { method: 'DELETE' })

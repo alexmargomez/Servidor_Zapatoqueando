@@ -1,10 +1,5 @@
 import { InvalidUploadException } from '../exceptions/invalid-upload.exception';
 
-/**
- * Value Object que valida coordenadas de teselas (Slippy Map Tiles z/x/y),
- * previene ataques de Path Traversal (../) e inyección SSRF, y verifica firmas
- * binarias (Magic Bytes JPEG/PNG) para evitar envenenamiento de caché con HTML.
- */
 export class TileCoordinateVO {
   public readonly z: number;
   public readonly x: number;
@@ -49,10 +44,7 @@ export class TileCoordinateVO {
     return `https://mt0.google.com/vt/lyrs=s&hl=es&x=${this.x}&y=${this.yNumber}&z=${this.z}`;
   }
 
-  /**
-   * Verifica que el buffer recibido corresponda a una imagen JPEG (\xFF\xD8\xFF)
-   * o PNG (\x89PNG) real y no a una página HTML de bloqueo/CAPTCHA.
-   */
+  // Descarta respuestas HTML/CAPTCHA del proveedor upstream verificando firmas JPEG/PNG.
   public static isValidImageMagicBytes(buffer: Buffer): boolean {
     if (!buffer || buffer.length < 4) {
       return false;

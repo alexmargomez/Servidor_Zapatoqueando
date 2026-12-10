@@ -58,7 +58,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -71,23 +71,23 @@ const errorMsg = ref('')
 const handleLogin = async () => {
   loading.value = true
   errorMsg.value = ''
-  
+
   try {
     const res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: email.value, password: password.value })
     })
-    
-    const data = await res.json()
-    
+
+    const data: { token?: string; error?: string } = await res.json()
+
     if (res.ok && data.token) {
       localStorage.setItem('admin_token', data.token)
       router.push('/admin')
     } else {
       errorMsg.value = data.error || 'Credenciales inválidas'
     }
-  } catch (err) {
+  } catch {
     errorMsg.value = 'Error de conexión con el servidor'
   } finally {
     loading.value = false

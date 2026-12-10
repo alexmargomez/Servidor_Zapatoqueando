@@ -1,11 +1,8 @@
 <template>
-  <!-- BARRA SUPERIOR: Consola de Plataforma en Desktop / Píldora Limpia en Móvil -->
   <header
     class="fixed top-0 left-0 right-0 z-[1015] pointer-events-none"
   >
-    <!-- DESKTOP: Topbar de Plataforma Acoplada (Estilo Airbnb / AllTrails) -->
     <div class="hidden md:flex h-16 bg-white/95 backdrop-blur-xl border-b border-slate-200/90 shadow-2xs px-5 items-center justify-between pointer-events-auto">
-      <!-- Marca -->
       <router-link
         to="/"
         @click="activateMapMode"
@@ -21,7 +18,6 @@
         </div>
       </router-link>
 
-      <!-- Selector Central de Módulos -->
       <nav class="flex items-center gap-1 bg-stone-100 p-1 rounded-2xl border border-slate-200/80">
         <router-link
           to="/"
@@ -51,7 +47,6 @@
         </router-link>
       </nav>
 
-      <!-- Acciones de Plataforma -->
       <div class="flex items-center gap-2 shrink-0">
         <button
           @click="openPassport"
@@ -92,7 +87,6 @@
       </div>
     </div>
 
-    <!-- MÓVIL: Barra Superior Ultraligera de Estado (Sin menú hamburguesa web) -->
     <div
       style="padding-top: max(0.5rem, env(safe-area-inset-top, 0.5rem));"
       class="md:hidden px-2.5 pb-1.5 flex items-center justify-between gap-2"
@@ -136,13 +130,11 @@
     </div>
   </header>
 
-  <!-- MÓVIL: Barra de Navegación Inferior Nativa (App Bottom Dock) -->
   <nav
     style="padding-bottom: env(safe-area-inset-bottom, 0px);"
     class="md:hidden fixed bottom-0 left-0 right-0 z-[1020] bg-white/96 backdrop-blur-2xl border-t border-slate-200/90 shadow-[0_-8px_26px_rgba(5,46,22,0.12)] pointer-events-auto"
   >
     <div class="grid grid-cols-5 h-[60px] px-1">
-      <!-- 1. Mapa -->
       <button
         @click="activateMapMode"
         type="button"
@@ -159,7 +151,6 @@
         <span class="text-[10px] leading-tight">Mapa</span>
       </button>
 
-      <!-- 2. Explorar (Bandeja Interactiva) -->
       <button
         @click="toggleMobileExplorer"
         type="button"
@@ -176,7 +167,6 @@
         <span class="text-[10px] leading-tight">Explorar</span>
       </button>
 
-      <!-- 3. Senderos -->
       <router-link
         to="/rutas"
         @click="isMobileExplorerOpen = false"
@@ -193,7 +183,6 @@
         <span class="text-[10px] leading-tight">Senderos</span>
       </router-link>
 
-      <!-- 4. Pasaporte -->
       <button
         @click="openPassport"
         type="button"
@@ -210,7 +199,6 @@
         <span class="text-[10px] leading-tight">Pasaporte</span>
       </button>
 
-      <!-- 5. Agenda -->
       <router-link
         to="/eventos"
         @click="isMobileExplorerOpen = false"
@@ -230,7 +218,7 @@
   </nav>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -250,12 +238,13 @@ const refreshStampsCount = () => {
   }
 }
 
-const syncMobileExplorerState = (e) => {
-  isMobileExplorerOpen.value = Boolean(e?.detail?.open)
+const syncMobileExplorerState = (e: Event) => {
+  const customEvent = e as CustomEvent<{ open?: boolean }>
+  isMobileExplorerOpen.value = Boolean(customEvent?.detail?.open)
 }
 
 const checkStandaloneMode = () => {
-  const standaloneMedia = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches
+  const standaloneMedia = Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
   isStandalone.value = Boolean(standaloneMedia || window.navigator.standalone)
 }
 
@@ -309,7 +298,7 @@ const openPartnerApply = () => {
 }
 
 const isLoggedIn = computed(() => {
-  route.fullPath
+  void route.fullPath
   return Boolean(localStorage.getItem('admin_token'))
 })
 

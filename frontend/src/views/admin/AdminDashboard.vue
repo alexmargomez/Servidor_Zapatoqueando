@@ -1,6 +1,5 @@
 <template>
   <div class="space-y-6">
-    <!-- Barra de Acción Ejecutiva -->
     <div class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-800 rounded-3xl p-5 sm:p-7 text-white shadow-xl border border-emerald-800/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div>
         <div class="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3 py-1 rounded-full text-[11px] font-extrabold text-amber-300 uppercase tracking-wider mb-2">
@@ -46,7 +45,6 @@
     </div>
 
     <template v-else-if="summary">
-      <!-- 6 Tarjetas KPI Ejecutivas -->
       <div class="grid grid-cols-2 lg:grid-cols-6 gap-3.5 sm:gap-4">
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
           <div class="flex items-center justify-between mb-2">
@@ -103,9 +101,7 @@
         </div>
       </div>
 
-      <!-- Fila Media: Embudo de Conversión B2B2C + Rendimiento por Categoría -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Embudo de Conversión -->
         <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-2xs flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 mb-4">
@@ -149,7 +145,6 @@
           </div>
         </div>
 
-        <!-- Tráfico y Leads por Categoría -->
         <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-2xs flex flex-col">
           <div class="mb-4">
             <h4 class="text-base sm:text-lg font-extrabold text-emerald-950">Impacto por Categoría</h4>
@@ -194,9 +189,7 @@
         </div>
       </div>
 
-      <!-- Fila Leaderboards: Top Ranking de Comercios y Top Ranking de Rutas -->
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <!-- Top Ranking de Comercios y Lugares -->
         <div class="xl:col-span-7 bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden flex flex-col">
           <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-3">
             <div>
@@ -277,7 +270,6 @@
           </div>
         </div>
 
-        <!-- Top Ranking de Senderos y Rutas -->
         <div class="xl:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden flex flex-col">
           <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-3">
             <div>
@@ -340,7 +332,6 @@
         </div>
       </div>
 
-      <!-- Radar de Prospección B2B: Lugares sin vincular con tráfico -->
       <div v-if="summary.unclaimedOpportunities.length > 0" class="bg-amber-50/80 rounded-3xl p-5 sm:p-6 border border-amber-300/80">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
           <div>
@@ -380,15 +371,16 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { apiFetch } from '../../utils/api'
+import type { DashboardCategoryMetric, DashboardSummary } from '../../types/models'
 
-const summary = ref(null)
+const summary = ref<DashboardSummary | null>(null)
 const loading = ref(true)
 const errorMsg = ref('')
 
-const categoryColors = {
+const categoryColors: Record<string, string> = {
   'Hospedajes': '#3b82f6',
   'Restaurantes': '#f97316',
   'CafeBar': '#8b5cf6',
@@ -397,9 +389,9 @@ const categoryColors = {
   'Puntos de interés': '#64748b'
 }
 
-const getCategoryColor = (cat) => categoryColors[cat] || '#059669'
+const getCategoryColor = (cat: string): string => categoryColors[cat] || '#059669'
 
-const getCategoryBarWidth = (cat) => {
+const getCategoryBarWidth = (cat: DashboardCategoryMetric): number => {
   if (!summary.value?.categoryBreakdown?.length) return 0
   const maxScore = Math.max(
     1,
@@ -417,10 +409,10 @@ const fetchDashboard = async () => {
     if (!res.ok) {
       throw new Error('No se pudo cargar el resumen ejecutivo.')
     }
-    const json = await res.json()
+    const json: { data: DashboardSummary } = await res.json()
     summary.value = json.data
   } catch (err) {
-    errorMsg.value = err?.message || 'Error de conexión al consultar métricas.'
+    errorMsg.value = err instanceof Error ? err.message : 'Error de conexión al consultar métricas.'
   } finally {
     loading.value = false
   }
@@ -428,7 +420,7 @@ const fetchDashboard = async () => {
 
 const exportCsvReport = () => {
   if (!summary.value) return
-  const rows = [
+  const rows: Array<Array<string | number>> = [
     ['Ranking', 'Nombre', 'Categoria', 'Aliado_B2B', 'Beneficio_Activo', 'Vistas', 'Clics_WhatsApp', 'Sellos_Pasaporte', 'Conversion_Pct']
   ]
   summary.value.topPlaces.forEach((p, idx) => {

@@ -8,10 +8,8 @@ import { tileRouter } from './modules/uploads/infrastructure/routes/tile.routes'
 
 export const app = express();
 
-// Trust Reverse Proxy (Nginx / Cloudflare / Caddy)
 app.set('trust proxy', 1);
 
-// Security Middlewares
 app.use(
   helmet({
     contentSecurityPolicy: false,
@@ -20,24 +18,19 @@ app.use(
 );
 app.use(cors());
 
-// Rate Limiting for Auth/API
 const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
+  windowMs: 15 * 60 * 1000,
   max: 100,
   message: 'Demasiadas peticiones desde esta IP, por favor intente de nuevo después de 15 minutos',
 });
 
-// Logger para depurar peticiones entrantes
 app.use((req, _res, next) => {
   console.log(`[REQ] ${req.method} ${req.url} | Content-Type: ${req.headers['content-type']}`);
   next();
 });
 app.use(express.json());
 
-// Apply rate limiter to /api/auth routes
 app.use('/api/auth', apiLimiter);
-
-// API Routes (Hexagonal Modules)
 app.use('/api', apiRouter);
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Endpoint de API no encontrado.' });
@@ -45,7 +38,6 @@ app.use('/api', (_req, res) => {
 
 const publicDir = path.resolve(process.cwd(), 'public');
 
-// Static files (Frontend)
 app.use(
   express.static(publicDir, {
     maxAge: '1d',
@@ -67,10 +59,8 @@ app.use(
   })
 );
 
-// Fallback para caché de mapas
 app.use('/map-cache', tileRouter);
 
-// Catch-all route for SPA routing
 app.get('*', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Pragma', 'no-cache');
@@ -78,10 +68,9 @@ app.get('*', (_req, res) => {
   res.sendFile(path.join(publicDir, 'index.html'));
 });
 
-// Global Error Handler (Multer / DomainException -> JSON 400; fallos internos -> JSON 500)
 app.use(
   (
-    err: any,
+    err: { name?: string; type?: string; statusCode?: number; message?: string },
     _req: express.Request,
     res: express.Response,
     next: express.NextFunction

@@ -1,9 +1,7 @@
 <template>
   <div class="min-h-screen bg-stone-50 flex">
-    <!-- Mobile overlay -->
     <div v-if="isSidebarOpen" @click="isSidebarOpen = false" class="fixed inset-0 bg-emerald-950/60 backdrop-blur-xs z-20 md:hidden"></div>
     
-    <!-- Sidebar Ejecutiva -->
     <aside :class="['w-64 bg-emerald-950 text-white flex flex-col shadow-2xl z-30 fixed inset-y-0 left-0 transform transition duration-200 ease-in-out md:relative md:translate-x-0 border-r border-emerald-900', isSidebarOpen ? 'translate-x-0' : '-translate-x-full']">
       <div class="p-6 border-b border-emerald-900/80 flex items-center gap-3">
         <img src="/logo.png" alt="Logo" class="w-10 h-10 object-contain bg-white/95 rounded-xl p-1 shadow-sm" />
@@ -67,9 +65,7 @@
       </div>
     </aside>
 
-    <!-- Main Content -->
     <main class="flex-1 flex flex-col h-screen overflow-hidden w-full">
-      <!-- Topbar Ejecutiva -->
       <header class="bg-white border-b border-slate-200/80 px-4 md:px-8 py-3.5 flex justify-between items-center z-10">
         <div class="flex items-center gap-3">
           <button @click="isSidebarOpen = true" type="button" class="md:hidden text-slate-600 hover:text-emerald-950 p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer">
@@ -91,7 +87,6 @@
         </router-link>
       </header>
       
-      <!-- Router View Container -->
       <div class="flex-1 overflow-y-auto p-4 md:p-8 relative bg-stone-50">
         <router-view />
       </div>
@@ -99,7 +94,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 

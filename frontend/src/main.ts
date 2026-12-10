@@ -5,9 +5,9 @@ import './assets/main.css'
 
 window.__zapatoqueandoInstallPrompt = null
 
-window.addEventListener('beforeinstallprompt', (e) => {
+window.addEventListener('beforeinstallprompt', (e: Event) => {
   e.preventDefault()
-  window.__zapatoqueandoInstallPrompt = e
+  window.__zapatoqueandoInstallPrompt = e as BeforeInstallPromptEvent
   window.dispatchEvent(new CustomEvent('pwa-install-available'))
 })
 

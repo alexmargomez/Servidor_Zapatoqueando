@@ -120,12 +120,10 @@ export async function runMigrations(): Promise<void> {
       );
     `);
 
-    // Semilla de calles OSM
     const streetRepository = new PrismaStreetRepository();
     const seedStreetsUseCase = new SeedStreetsUseCase(streetRepository);
     await seedStreetsUseCase.execute();
 
-    // Usuario administrador por defecto
     const userRepository = new PrismaUserRepository();
     const tokenService = new JwtTokenService();
     const ensureDefaultAdminUseCase = new EnsureDefaultAdminUseCase(userRepository, tokenService);
